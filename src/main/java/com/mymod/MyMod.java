@@ -333,6 +333,19 @@ public class MyMod implements ClientModInitializer {
                 || client.currentScreen instanceof Editor) return;
         int w = context.getScaledWindowWidth(), h = context.getScaledWindowHeight();
 
+        // Responsive Shadowl HUD layout. The editor keeps full manual positioning.
+        if (!(client.currentScreen instanceof Editor)) {
+            for (Elem e : ELEMS) {
+                switch (e.name) {
+                    case "Название" -> { e.x = 14; e.y = h / 2 - 52; }
+                    case "Часы" -> { e.x = w / 2 - 38; e.y = 8; }
+                    case "Зелья" -> { e.x = w - 158; e.y = 72; }
+                    case "Цель" -> { e.x = 14; e.y = h - 92; }
+                    case "Броня" -> { e.x = w - 34; e.y = h / 2 - 36; }
+                }
+            }
+        }
+
         boolean l = client.options.attackKey.isPressed(), r = client.options.useKey.isPressed();
         long now = System.currentTimeMillis();
         if (l && !leftWas) left.add(now);
@@ -513,17 +526,21 @@ public class MyMod implements ClientModInitializer {
                 }
             } else {
                 ArrayList<String> t = text(c);
-                boolean panel = name.equals("Клавиши") || name.equals("Зелья");
-                if (panel) t.add(0, name.equals("Зелья") ? "Эффекты" : name);
+                boolean panel = name.equals("Клавиши") || name.equals("Зелья")
+                        || name.equals("Название") || name.equals("Часы");
+                if (panel) t.add(0, name.equals("Зелья") ? "POTIONS"
+                        : name.equals("Название") ? "SHADOWL VISUALS"
+                        : name.equals("Часы") ? "TIME" : name);
                 w = panel ? 90 : 50;
                 for (String line : t) w = Math.max(w, c.textRenderer.getWidth(font(line)) + 12);
                 h = t.size() * 11 + 5;
-                context.fill(0, 0, w, h, 0xC0140B24);
-                context.fill(0, 0, w, 1, 0xFF000000 | accent());
-                if (panel) context.fill(4, 13, w - 4, 14, 0x80000000 | accent());
+                context.fill(0, 0, w, h, 0xE0100A20);
+                context.fill(0, 0, w, 2, 0xFF000000 | accent());
+                if (panel) context.fill(5, 14, w - 5, 15, 0xA0000000 | accent());
                 for (int i = 0; i < t.size(); i++) {
                     context.drawCenteredTextWithShadow(c.textRenderer, font(t.get(i)), w / 2, 4 + i * 11,
-                            color == 0 ? 0xFFFFFFFF : 0xFF000000 | PALETTE[color - 1]);
+                            color == 0 ? (i == 0 && panel ? (0xFF000000 | accent()) : 0xFFF2EAFE)
+                                    : 0xFF000000 | PALETTE[color - 1]);
                 }
             }
             m.popMatrix();
