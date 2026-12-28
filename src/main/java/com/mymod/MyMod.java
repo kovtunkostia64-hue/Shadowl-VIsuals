@@ -38,10 +38,10 @@ public class MyMod implements ClientModInitializer {
     private static boolean showHud = true;
     private static final String[] NAMES = {"FPS", "Координаты", "WASD", "Зум", "CPS", "Пинг", "Часы", "Броня", "Авто-бег",
             "След", "Кит. шляпа", "Круг прыжка", "Эффект удара", "Звук удара", "Прицел", "Цель", "Зелья", "Название", "Яркость",
-            "Частицы", "Время", "Без дождя", "Аура", "Крылья", "Блок", "Тонировка"};
+            "Частицы", "Время", "Без дождя", "Аура", "Крылья", "Блок", "Тонировка", "Небесное сияние"};
     private static final boolean[] ON = {true, true, true, true, true, true, true, true, false,
             false, false, true, true, true, false, true, true, true, false,
-            false, false, false, false, false, false, false};
+            false, false, false, false, false, false, false, true};
     public static float zoomFactor = 4;
     private static final String[] SET_NAMES = {"Сила зума", "Длина следа", "Толщина следа", "Ширина шляпы",
             "Высота шляпы", "Радиус круга", "Частиц удара", "Тон звука", "Длина прицела", "Отступ прицела", "Оттенок",
@@ -52,7 +52,7 @@ public class MyMod implements ClientModInitializer {
             {0, 3, 1}, {1, 20, 1}, {0, 23000, 1000}, {0.5f, 2, 0.25f},
             {0, 5, 1}, {0, 4, 1}, {0, 3, 1}};
     private static final float[] VAL = {4, 30, 3, 0.6f, 0.35f, 0.8f, 15, 1.5f, 5, 3, 0, 0, 5, 18000, 1, 0, 0, 0};
-    private static final int[] PALETTE = {0x55D6BE, 0x62A8FF, 0xB18CFF, 0xFF8FB1};
+    private static final int[] PALETTE = {0x62E8FF, 0x8B7CFF, 0xFF72C6, 0x7CFFB2};
     private static boolean brightWas;
 
     private static Text font(String value) {
@@ -172,6 +172,14 @@ public class MyMod implements ClientModInitializer {
             }
         }
         if (ON[20]) client.world.setTime(client.world.getTime(), (long) VAL[13], false);
+        if (ON[26] && client.world.getTime() % 2 == 0) {
+            double a = Math.random() * Math.PI * 2;
+            double radius = 7 + Math.random() * 9;
+            int[] skyColors = {0xFF62E8FF, 0xFF8B7CFF, 0xFFFF72C6, 0xFF7CFFB2};
+            DustParticleEffect glow = new DustParticleEffect(skyColors[(int)(Math.random() * skyColors.length)], 1.15f);
+            client.world.addParticleClient(glow, x + Math.cos(a) * radius, y + 10 + Math.random() * 7,
+                    z + Math.sin(a) * radius, 0, 0.006, 0);
+        }
         if (ON[21]) client.world.setRainGradient(0);
     }
 
@@ -188,6 +196,20 @@ public class MyMod implements ClientModInitializer {
             float tick = client.getRenderTickCounter().getTickProgress(false);
             Vec3d feet = client.player.getLerpedPos(tick);
             boolean third = !client.options.getPerspective().isFirstPerson();
+            if (ON[26]) {
+                double phase = System.currentTimeMillis() / 1800.0;
+                for (int band = 0; band < 3; band++) {
+                    double radius = 8.0 + band * 2.2;
+                    int skyColor = new int[] {0xAA62E8FF, 0x998B7CFF, 0x88FF72C6}[band];
+                    for (int i = 0; i < 48; i++) {
+                        double a = phase + Math.PI * 2 * i / 48.0;
+                        double b = phase + Math.PI * 2 * (i + 1) / 48.0;
+                        Vec3d p1 = feet.add(Math.cos(a) * radius, 10.5 + band * 1.1 + Math.sin(a * 2 + phase) * 0.7, Math.sin(a) * radius);
+                        Vec3d p2 = feet.add(Math.cos(b) * radius, 10.5 + band * 1.1 + Math.sin(b * 2 + phase) * 0.7, Math.sin(b) * radius);
+                        GizmoDrawing.line(p1, p2, skyColor, 2.0f);
+                    }
+                }
+            }
             if (ON[22]) {
                 double turn = System.currentTimeMillis() % 3000 / 3000.0 * Math.PI * 2;
                 for (int i = 0; i < 36; i++) {
@@ -723,7 +745,7 @@ public class MyMod implements ClientModInitializer {
     private static class Menu extends Screen {
         private static final String[] CATS = {"HUD", "Игрок", "Визуал", "Эффекты"};
         private static final int[][] COLUMNS = {
-                {0, 1, 2, 4, 5, 6, 7, 15, 16, 17}, {3, 8}, {9, 10, 11, 12, 13, 14, 22, 23, 24}, {18, 19, 20, 21, 25}};
+                {0, 1, 2, 4, 5, 6, 7, 15, 16, 17}, {3, 8}, {9, 10, 11, 12, 13, 14, 22, 23, 24, 26}, {18, 19, 20, 21, 25}};
         private static int cat;
 
         Menu() {
@@ -747,7 +769,7 @@ public class MyMod implements ClientModInitializer {
             int x0 = px(), y0 = py();
             context.fill(x0 - 4, y0 - 4, x0 + 344, y0 + 234, 0x55000000);
             context.fill(x0, y0, x0 + 340, y0 + 230, 0xF10D1420);
-            context.fill(x0, y0, x0 + 340, y0 + 2, 0xFF55D6BE);
+            context.fill(x0, y0, x0 + 340, y0 + 2, 0xFF62E8FF);
             context.fill(x0, y0 + 2, x0 + 92, y0 + 230, 0xF1141E2B);
             context.fill(x0 + 92, y0 + 2, x0 + 93, y0 + 228, 0xFF2C3948);
             context.drawTextWithShadow(textRenderer, font("SHADOWL"), x0 + 10, y0 + 10, 0xFF55D6BE);
@@ -756,7 +778,7 @@ public class MyMod implements ClientModInitializer {
             for (int c = 0; c < CATS.length; c++) {
                 int y = y0 + 40 + c * 22;
                 boolean hot = c == cat || in(mouseX, mouseY, x0 + 6, y, 80, 18);
-                if (hot) context.fill(x0 + 6, y, x0 + 86, y + 18, c == cat ? 0xFF254C50 : 0xFF202C39);
+                if (hot) context.fill(x0 + 6, y, x0 + 86, y + 18, c == cat ? 0xFF263B59 : 0xFF202B40);
                 if (c == cat) context.fill(x0 + 4, y, x0 + 6, y + 18, 0xFF000000 | accent());
                 context.drawTextWithShadow(textRenderer, font(CATS[c]), x0 + 14, y + 5, 0xFFFFFFFF);
             }
@@ -770,10 +792,10 @@ public class MyMod implements ClientModInitializer {
             int[] list = COLUMNS[cat];
             for (int r = 0; r < list.length; r++) {
                 int i = list[r], y = y0 + 28 + r * 20, x = x0 + 102;
-                context.fill(x, y, x + 230, y + 18, in(mouseX, mouseY, x, y, 230, 18) ? 0xFF263746 : 0xFF182330);
+                context.fill(x, y, x + 230, y + 18, in(mouseX, mouseY, x, y, 230, 18) ? 0xFF293A55 : 0xFF182337);
                 context.drawTextWithShadow(textRenderer, font(NAMES[i]), x + 8, y + 5, 0xFFFFFFFF);
                 if (hasSettings(i)) context.drawTextWithShadow(textRenderer, font("⚙"), x + 170, y + 5, 0xFF9D8BB5);
-                context.fill(x + 198, y + 4, x + 224, y + 14, ON[i] ? 0xFF347F78 : 0xFF3A4654);
+                context.fill(x + 198, y + 4, x + 224, y + 14, ON[i] ? 0xFF387E9B : 0xFF3A465A);
                 int knob = ON[i] ? x + 214 : x + 200;
                 context.fill(knob, y + 6, knob + 8, y + 12, 0xFFFFFFFF);
             }
