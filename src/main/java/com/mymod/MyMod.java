@@ -846,12 +846,13 @@ public class MyMod implements ClientModInitializer {
         }
 
         @Override
-        public boolean charTyped(char chr, int modifiers) {
-            if (search.length() < 28 && !Character.isISOControl(chr)) {
-                search += Character.toString(chr);
+        public boolean charTyped(net.minecraft.client.input.CharInput input) {
+            int codepoint = input.codepoint();
+            if (search.length() < 28 && !Character.isISOControl(codepoint)) {
+                search += new String(Character.toChars(codepoint));
                 return true;
             }
-            return super.charTyped(chr, modifiers);
+            return super.charTyped(input);
         }
 
         @Override
