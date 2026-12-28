@@ -337,11 +337,11 @@ public class MyMod implements ClientModInitializer {
         if (!(client.currentScreen instanceof Editor)) {
             for (Elem e : ELEMS) {
                 switch (e.name) {
-                    case "Название" -> { e.x = 14; e.y = h / 2 - 52; }
-                    case "Часы" -> { e.x = w / 2 - 38; e.y = 8; }
-                    case "Зелья" -> { e.x = w - 158; e.y = 72; }
-                    case "Цель" -> { e.x = 14; e.y = h - 92; }
-                    case "Броня" -> { e.x = w - 34; e.y = h / 2 - 36; }
+                    case "Название" -> { e.x = 12; e.y = 12; }
+                    case "Часы" -> { e.x = w / 2 - 24; e.y = 12; }
+                    case "Зелья" -> { e.x = w - 150; e.y = 12; }
+                    case "Цель" -> { e.x = w - 166; e.y = h - 62; }
+                    case "Броня" -> { e.x = w - 28; e.y = h / 2 - 36; }
                 }
             }
         }
@@ -512,7 +512,9 @@ public class MyMod implements ClientModInitializer {
                 if (target != null || c.currentScreen instanceof Editor) {
                     LivingEntity shown = target == null ? c.player : target;
                     float part = Math.max(0, Math.min(1, shown.getHealth() / shown.getMaxHealth()));
-                    context.fill(0, 0, w, h, 0xD0140B24);
+                    context.fill(0, 0, w, h, 0xB90B0D14);
+                    context.fill(0, 0, w, 1, 0xFF343744);
+                    context.fill(0, 1, 2, h, 0xFF000000 | accent());
                     if (shown instanceof net.minecraft.client.network.AbstractClientPlayerEntity player) {
                         net.minecraft.client.gui.PlayerSkinDrawer.draw(context, player.getSkin(), 5, 5, 24);
                     } else {
@@ -528,18 +530,19 @@ public class MyMod implements ClientModInitializer {
                 ArrayList<String> t = text(c);
                 boolean panel = name.equals("Клавиши") || name.equals("Зелья")
                         || name.equals("Название") || name.equals("Часы");
-                if (panel) t.add(0, name.equals("Зелья") ? "POTIONS"
-                        : name.equals("Название") ? "SHADOWL VISUALS"
-                        : name.equals("Часы") ? "TIME" : name);
+                if (panel) t.add(0, name.equals("Зелья") ? "EFFECTS"
+                        : name.equals("Название") ? "SESSION"
+                        : name.equals("Часы") ? "LOCAL TIME" : name);
                 w = panel ? 90 : 50;
                 for (String line : t) w = Math.max(w, c.textRenderer.getWidth(font(line)) + 12);
                 h = t.size() * 11 + 5;
-                context.fill(0, 0, w, h, 0xE0100A20);
-                context.fill(0, 0, w, 2, 0xFF000000 | accent());
-                if (panel) context.fill(5, 14, w - 5, 15, 0xA0000000 | accent());
+                context.fill(0, 0, w, h, 0xB90B0D14);
+                context.fill(0, 0, w, 1, 0xFF343744);
+                context.fill(0, 1, 2, h, 0xFF000000 | accent());
+                if (panel) context.fill(7, 14, w - 7, 15, 0x553F4352);
                 for (int i = 0; i < t.size(); i++) {
                     context.drawCenteredTextWithShadow(c.textRenderer, font(t.get(i)), w / 2, 4 + i * 11,
-                            color == 0 ? (i == 0 && panel ? (0xFF000000 | accent()) : 0xFFF2EAFE)
+                            color == 0 ? (i == 0 && panel ? 0xFFC5A6F5 : 0xFFE4E6ED)
                                     : 0xFF000000 | PALETTE[color - 1]);
                 }
             }
