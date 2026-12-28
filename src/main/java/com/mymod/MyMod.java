@@ -333,18 +333,7 @@ public class MyMod implements ClientModInitializer {
                 || client.currentScreen instanceof Editor) return;
         int w = context.getScaledWindowWidth(), h = context.getScaledWindowHeight();
 
-        // Responsive Shadowl HUD layout. The editor keeps full manual positioning.
-        if (!(client.currentScreen instanceof Editor)) {
-            for (Elem e : ELEMS) {
-                switch (e.name) {
-                    case "Название" -> { e.x = 12; e.y = 12; }
-                    case "Часы" -> { e.x = w / 2 - 24; e.y = 12; }
-                    case "Зелья" -> { e.x = w - 150; e.y = 12; }
-                    case "Цель" -> { e.x = w - 166; e.y = h - 62; }
-                    case "Броня" -> { e.x = w - 28; e.y = h / 2 - 36; }
-                }
-            }
-        }
+        // Keep the user's saved HUD coordinates; only the visual theme is customized.
 
         boolean l = client.options.attackKey.isPressed(), r = client.options.useKey.isPressed();
         long now = System.currentTimeMillis();
