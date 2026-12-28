@@ -52,7 +52,7 @@ public class MyMod implements ClientModInitializer {
             {0, 3, 1}, {1, 20, 1}, {0, 23000, 1000}, {0.5f, 2, 0.25f},
             {0, 5, 1}, {0, 4, 1}, {0, 3, 1}};
     private static final float[] VAL = {4, 30, 3, 0.6f, 0.35f, 0.8f, 15, 1.5f, 5, 3, 0, 0, 5, 18000, 1, 0, 0, 0};
-    private static final int[] PALETTE = {0xA855F7, 0x7C3AED, 0xC084FC, 0xD946EF};
+    private static final int[] PALETTE = {0x55D6BE, 0x62A8FF, 0xB18CFF, 0xFF8FB1};
     private static boolean brightWas;
 
     private static Text font(String value) {
@@ -501,17 +501,17 @@ public class MyMod implements ClientModInitializer {
                 if (target != null || c.currentScreen instanceof Editor) {
                     LivingEntity shown = target == null ? c.player : target;
                     float part = Math.max(0, Math.min(1, shown.getHealth() / shown.getMaxHealth()));
-                    context.fill(0, 0, w, h, 0xB90B0D14);
-                    context.fill(0, 0, w, 1, 0xFF343744);
-                    context.fill(0, 1, 2, h, 0xFF000000 | accent());
+                    context.fill(0, 0, w, h, 0xD9101722);
+                    context.fill(0, 0, w, 1, 0xFF394657);
+                    context.fill(0, 1, 2, h - 1, 0xFF55D6BE);
                     if (shown instanceof net.minecraft.client.network.AbstractClientPlayerEntity player) {
                         net.minecraft.client.gui.PlayerSkinDrawer.draw(context, player.getSkin(), 5, 5, 24);
                     } else {
-                        context.fill(5, 5, 29, 29, 0xFF5B2A8C);
+                        context.fill(5, 5, 29, 29, 0xFF245D5A);
                     }
                     context.drawTextWithShadow(c.textRenderer, font(shown.getName().getString()), 34, 4, 0xFFFFFFFF);
                     context.drawTextWithShadow(c.textRenderer,
-                            font(String.format("дистанция: %.1f бл.", c.player.distanceTo(shown))), 34, 15, 0xFF9D8BB5);
+                            font(String.format("дистанция: %.1f бл.", c.player.distanceTo(shown))), 34, 15, 0xFF91A4B7);
                     context.fill(34, 27, 125, 30, 0xFF2A1A42);
                     context.fill(34, 27, 34 + (int) (91 * part), 30, 0xFF000000 | accent());
                 }
@@ -525,13 +525,18 @@ public class MyMod implements ClientModInitializer {
                 w = panel ? 90 : 50;
                 for (String line : t) w = Math.max(w, c.textRenderer.getWidth(font(line)) + 12);
                 h = t.size() * 11 + 5;
-                context.fill(0, 0, w, h, 0xB90B0D14);
-                context.fill(0, 0, w, 1, 0xFF343744);
-                context.fill(0, 1, 2, h, 0xFF000000 | accent());
-                if (panel) context.fill(7, 14, w - 7, 15, 0x553F4352);
+                // Compact glass-style HUD card with a restrained cyan accent.
+                context.fill(0, 0, w, h, 0xD9101722);
+                context.fill(0, 0, w, 1, 0xFF394657);
+                context.fill(0, 1, 2, h - 1, 0xFF55D6BE);
+                context.fill(4, h - 2, w - 4, h - 1, 0x553F6570);
+                if (panel) {
+                    context.fill(6, 14, w - 6, 15, 0x6655D6BE);
+                    context.fill(w - 5, 4, w - 3, h - 4, 0x4455D6BE);
+                }
                 for (int i = 0; i < t.size(); i++) {
                     context.drawCenteredTextWithShadow(c.textRenderer, font(t.get(i)), w / 2, 4 + i * 11,
-                            color == 0 ? (i == 0 && panel ? 0xFFC5A6F5 : 0xFFE4E6ED)
+                            color == 0 ? (i == 0 && panel ? 0xFF55D6BE : 0xFFEAF1F7)
                                     : 0xFF000000 | PALETTE[color - 1]);
                 }
             }
@@ -740,15 +745,18 @@ public class MyMod implements ClientModInitializer {
         @Override
         public void render(DrawContext context, int mouseX, int mouseY, float delta) {
             int x0 = px(), y0 = py();
-            context.fill(x0, y0, x0 + 340, y0 + 230, 0xF0120A1E);
-            context.fill(x0, y0, x0 + 340, y0 + 2, 0xFF000000 | accent());
-            context.fill(x0, y0 + 2, x0 + 92, y0 + 230, 0xF0180E2A);
-            context.drawTextWithShadow(textRenderer, font("Shadowl"), x0 + 10, y0 + 10, 0xFF000000 | accent());
-            context.drawTextWithShadow(textRenderer, font("Visuals"), x0 + 10, y0 + 21, 0xFFFFFFFF);
+            context.fill(x0 - 4, y0 - 4, x0 + 344, y0 + 234, 0x55000000);
+            context.fill(x0, y0, x0 + 340, y0 + 230, 0xF10D1420);
+            context.fill(x0, y0, x0 + 340, y0 + 2, 0xFF55D6BE);
+            context.fill(x0, y0 + 2, x0 + 92, y0 + 230, 0xF1141E2B);
+            context.fill(x0 + 92, y0 + 2, x0 + 93, y0 + 228, 0xFF2C3948);
+            context.drawTextWithShadow(textRenderer, font("SHADOWL"), x0 + 10, y0 + 10, 0xFF55D6BE);
+            context.drawTextWithShadow(textRenderer, font("VISUALS"), x0 + 10, y0 + 21, 0xFFEAF1F7);
+            context.drawTextWithShadow(textRenderer, font("CLIENT  /  1.21.11"), x0 + 10, y0 + 31, 0xFF8293A6);
             for (int c = 0; c < CATS.length; c++) {
                 int y = y0 + 40 + c * 22;
                 boolean hot = c == cat || in(mouseX, mouseY, x0 + 6, y, 80, 18);
-                if (hot) context.fill(x0 + 6, y, x0 + 86, y + 18, c == cat ? 0xFF5B2A8C : 0xFF2A1A42);
+                if (hot) context.fill(x0 + 6, y, x0 + 86, y + 18, c == cat ? 0xFF254C50 : 0xFF202C39);
                 if (c == cat) context.fill(x0 + 4, y, x0 + 6, y + 18, 0xFF000000 | accent());
                 context.drawTextWithShadow(textRenderer, font(CATS[c]), x0 + 14, y + 5, 0xFFFFFFFF);
             }
@@ -762,10 +770,10 @@ public class MyMod implements ClientModInitializer {
             int[] list = COLUMNS[cat];
             for (int r = 0; r < list.length; r++) {
                 int i = list[r], y = y0 + 28 + r * 20, x = x0 + 102;
-                context.fill(x, y, x + 230, y + 18, in(mouseX, mouseY, x, y, 230, 18) ? 0xFF2A1A42 : 0xFF1E1230);
+                context.fill(x, y, x + 230, y + 18, in(mouseX, mouseY, x, y, 230, 18) ? 0xFF263746 : 0xFF182330);
                 context.drawTextWithShadow(textRenderer, font(NAMES[i]), x + 8, y + 5, 0xFFFFFFFF);
                 if (hasSettings(i)) context.drawTextWithShadow(textRenderer, font("⚙"), x + 170, y + 5, 0xFF9D8BB5);
-                context.fill(x + 198, y + 4, x + 224, y + 14, ON[i] ? 0xFF000000 | accent() : 0xFF3A2D52);
+                context.fill(x + 198, y + 4, x + 224, y + 14, ON[i] ? 0xFF347F78 : 0xFF3A4654);
                 int knob = ON[i] ? x + 214 : x + 200;
                 context.fill(knob, y + 6, knob + 8, y + 12, 0xFFFFFFFF);
             }
