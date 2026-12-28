@@ -50,7 +50,7 @@ public class MyMod implements ClientModInitializer {
     private static final float[][] LIMITS = {{2, 10, 1}, {10, 80, 10}, {1, 8, 1}, {0.3f, 1.2f, 0.1f},
             {0.15f, 0.8f, 0.05f}, {0.4f, 2, 0.2f}, {5, 50, 5}, {0.5f, 2, 0.25f}, {2, 12, 1}, {1, 10, 1}, {0, 3, 1},
             {0, 3, 1}, {1, 20, 1}, {0, 23000, 1000}, {0.5f, 2, 0.25f},
-            {0, 5, 1}, {0, 4, 1}, {0, 3, 1}};
+            {0, 7, 1}, {0, 6, 1}, {0, 5, 1}};
     private static final float[] VAL = {4, 30, 3, 0.6f, 0.35f, 0.8f, 15, 1.5f, 5, 3, 0, 0, 5, 18000, 1, 0, 0, 0};
     private static final int[] PALETTE = {0x62E8FF, 0x8B7CFF, 0xFF72C6, 0x7CFFB2};
     private static boolean brightWas;
@@ -239,9 +239,9 @@ public class MyMod implements ClientModInitializer {
     }
 
     private static final String[][] COSMETICS = {
-            {"Нет", "Китайская", "Нимб", "Корона", "Рога", "Цилиндр"},
-            {"Нет", "Энергия", "Ангел", "Демон", "Бабочка"},
-            {"Нет", "Рюкзак", "Джетпак", "Катаны"}};
+            {"Нет", "Китайская", "Нимб", "Корона", "Рога", "Цилиндр", "Кристалл", "Галактика"},
+            {"Нет", "Энергия", "Ангел", "Демон", "Бабочка", "Пиксель", "Лёд"},
+            {"Нет", "Рюкзак", "Джетпак", "Катаны", "Голограмма", "Дрон"}};
 
     private static void draw(Vec3d a, Vec3d b, int color) {
         GizmoDrawing.line(a, b, color, 3.5f);
@@ -302,6 +302,33 @@ public class MyMod implements ClientModInitializer {
         } else if (hat == 5) {
             circle(head, 0.42, color);
             for (double up = 0; up <= 0.5; up += 0.1) circle(head.add(0, up, 0), 0.26, color);
+        } else if (hat == 6) {
+            Vec3d tip = head.add(0, 0.48, 0);
+            for (int i = 0; i < 4; i++) {
+                double a = Math.PI * 2 * i / 4;
+                Vec3d base = head.add(Math.cos(a) * 0.24, 0.05, Math.sin(a) * 0.24);
+                Vec3d next = head.add(Math.cos(a + Math.PI / 2) * 0.24, 0.05, Math.sin(a + Math.PI / 2) * 0.24);
+                draw(base, next, 0xFF62E8FF); draw(base, tip, 0xFFB18CFF);
+            }
+            circle(head.add(0, 0.05, 0), 0.24, 0xFF62E8FF);
+        } else if (hat == 7) {
+            double phase = System.currentTimeMillis() / 700.0;
+            for (int ring = 0; ring < 2; ring++) {
+                double tilt = ring == 0 ? 0.35 : -0.35;
+                for (int i = 0; i < 40; i++) {
+                    double a = phase + Math.PI * 2 * i / 40.0;
+                    double b = phase + Math.PI * 2 * (i + 1) / 40.0;
+                    Vec3d p1 = head.add(Math.cos(a) * 0.42, 0.18 + Math.sin(a) * tilt, Math.sin(a) * 0.42);
+                    Vec3d p2 = head.add(Math.cos(b) * 0.42, 0.18 + Math.sin(b) * tilt, Math.sin(b) * 0.42);
+                    draw(p1, p2, ring == 0 ? 0xFF62E8FF : 0xFFFF72C6);
+                }
+            }
+            for (int i = 0; i < 4; i++) {
+                double a = phase * 1.5 + i * Math.PI / 2;
+                Vec3d star = head.add(Math.cos(a) * 0.48, 0.18 + Math.sin(a) * 0.22, Math.sin(a) * 0.48);
+                draw(star.add(-0.06, 0, 0), star.add(0.06, 0, 0), 0xFFFFFFFF);
+                draw(star.add(0, -0.06, 0), star.add(0, 0.06, 0), 0xFFFFFFFF);
+            }
         }
 
         double flap = 0.3 + Math.sin(System.currentTimeMillis() / 250.0) * 0.2;
@@ -319,6 +346,21 @@ public class MyMod implements ClientModInitializer {
                         new double[][] {{0.35, 0.6}, {0.85, 0.75}, {1.05, 0.45}, {0.75, 0.1}});
                 shape(feet, yaw, dir, flap, base, 0xFFFF77D0,
                         new double[][] {{0.7, -0.1}, {0.8, -0.45}, {0.45, -0.7}, {0.2, -0.4}});
+            }
+            if (wings == 5) {
+                shape(feet, yaw, dir, flap, base, 0xFF62E8FF,
+                        new double[][] {{0.35, 0.55}, {0.75, 0.72}, {1.2, 0.48}, {0.95, 0.2}, {1.25, -0.05}, {0.72, -0.22}, {0.35, -0.48}});
+                shape(feet, yaw, dir, flap, base, 0xFFB18CFF,
+                        new double[][] {{0.45, 0.25}, {0.9, 0.32}, {0.72, -0.12}});
+            }
+            if (wings == 6) {
+                shape(feet, yaw, dir, flap, base, 0xFFBCEBFF,
+                        new double[][] {{0.35, 0.65}, {0.8, 0.82}, {1.35, 0.58}, {1.08, 0.25}, {0.92, -0.1}, {0.55, -0.42}});
+                for (int feather = 0; feather < 4; feather++) {
+                    double fx = 0.48 + feather * 0.18;
+                    draw(at(feet, yaw, dir * fx, base + 0.48 - feather * 0.15, 0.34),
+                            at(feet, yaw, dir * (fx + 0.3), base + 0.12 - feather * 0.13, 0.48), 0xFF62E8FF);
+                }
             }
         }
 
@@ -345,6 +387,23 @@ public class MyMod implements ClientModInitializer {
             if (pack == 3) {
                 draw(at(feet, yaw, dir * -0.35, low - 0.1, 0.2), at(feet, yaw, dir * 0.3, low + 0.65, 0.2), 0xFFDDE6F0);
                 draw(at(feet, yaw, dir * 0.3, low + 0.65, 0.2), at(feet, yaw, dir * 0.45, low + 0.82, 0.2), color);
+            }
+            if (pack == 4) {
+                Vec3d p1 = at(feet, yaw, dir * 0.12, low + 0.12, 0.24);
+                Vec3d p2 = at(feet, yaw, dir * 0.12, low + 0.58, 0.24);
+                Vec3d p3 = at(feet, yaw, dir * 0.32, low + 0.58, 0.24);
+                Vec3d p4 = at(feet, yaw, dir * 0.32, low + 0.12, 0.24);
+                draw(p1, p2, 0xFF62E8FF); draw(p2, p3, 0xFFB18CFF);
+                draw(p3, p4, 0xFF62E8FF); draw(p4, p1, 0xFFB18CFF);
+                draw(p1, p3, 0x887CFFB2);
+            }
+            if (pack == 5) {
+                double phase = System.currentTimeMillis() / 500.0;
+                Vec3d hub = at(feet, yaw, dir * 0.28, low + 0.42, 0.26);
+                Vec3d drone = hub.add(Math.cos(phase + dir) * 0.34, Math.sin(phase * 1.4) * 0.12, Math.sin(phase + dir) * 0.25);
+                draw(hub, drone, 0xFF62E8FF);
+                circle(drone, 0.12, 0xFFB18CFF);
+                draw(drone.add(-0.12, 0, 0), drone.add(0.12, 0, 0), 0xFFFFFFFF);
             }
         }
     }
