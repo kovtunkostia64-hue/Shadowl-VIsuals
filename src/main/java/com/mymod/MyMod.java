@@ -38,7 +38,7 @@ public class MyMod implements ClientModInitializer {
     private static boolean showHud = true;
     private static final String[] NAMES = {"FPS", "Координаты", "WASD", "Зум", "CPS", "Пинг", "Часы", "Броня", "Авто-бег",
             "След", "Кит. шляпа", "Круг прыжка", "Эффект удара", "Звук удара", "Прицел", "Цель", "Зелья", "Название", "Яркость",
-            "Частицы", "Время", "Без дождя", "Аура", "Крылья", "Блок", "Тонировка", "Небесное сияние", "Trigger Bot", "Aura", "Target ESP"};
+            "Частицы", "Время", "Без дождя", "Аура", "Крылья", "Блок", "Тонировка", "Небесное сияние", "Trigger Bot", "Aura", "ESP"};
     private static final boolean[] ON = {true, true, true, true, true, true, true, true, false,
             false, false, true, true, true, false, true, true, true, false,
             false, false, false, false, false, false, false, true, false, false, true};
@@ -150,7 +150,9 @@ public class MyMod implements ClientModInitializer {
         }
         if (ON[8] && client.currentScreen == null) client.options.sprintKey.setPressed(true);
         for (int i = 0; i < BINDS.length; i++) {
-            boolean down = BINDS[i] > 0 && InputUtil.isKeyPressed(client.getWindow(), BINDS[i]);
+            boolean down = BINDS[i] >= 1000
+                    ? org.lwjgl.glfw.GLFW.glfwGetMouseButton(client.getWindow().getHandle(), BINDS[i] - 1000) == GLFW.GLFW_PRESS
+                    : BINDS[i] > 0 && InputUtil.isKeyPressed(client.getWindow(), BINDS[i]);
             if (down && !BIND_WAS_DOWN[i] && client.currentScreen == null) {
                 ON[i] = !ON[i];
                 if (i == 3) zoomEnabled = ON[i];
@@ -268,21 +270,7 @@ public class MyMod implements ClientModInitializer {
                 }
             }
             if (third) cosmetics(client, feet);
-            if (ON[29]) {
-                // Render every player in a 100-block sphere; do not filter by line of sight.
-                for (var target : client.world.getPlayers()) {
-                    if (target == client.player || !target.isAlive() || target.isSpectator()
-                            || client.player.squaredDistanceTo(target) > 100.0 * 100.0) continue;
-                    var box = target.getBoundingBox().expand(0.08);
-                    Vec3d[] p = {
-                        new Vec3d(box.minX, box.minY, box.minZ), new Vec3d(box.maxX, box.minY, box.minZ),
-                        new Vec3d(box.minX, box.minY, box.maxZ), new Vec3d(box.maxX, box.minY, box.maxZ),
-                        new Vec3d(box.minX, box.maxY, box.minZ), new Vec3d(box.maxX, box.maxY, box.minZ),
-                        new Vec3d(box.minX, box.maxY, box.maxZ), new Vec3d(box.maxX, box.maxY, box.maxZ)};
-                    int[][] edges = {{0,1},{0,2},{1,3},{2,3},{4,5},{4,6},{5,7},{6,7},{0,4},{1,5},{2,6},{3,7}};
-                    for (int[] edge : edges) GizmoDrawing.line(p[edge[0]], p[edge[1]], 0xFF000000 | accent(), 2.2f);
-                }
-            }
+
             if (ON[24] && client.crosshairTarget instanceof net.minecraft.util.hit.BlockHitResult hit
                     && hit.getType() == net.minecraft.util.hit.HitResult.Type.BLOCK) {
                 var pos = hit.getBlockPos();
@@ -508,7 +496,7 @@ public class MyMod implements ClientModInitializer {
             int panelX = w - 164, panelY = 12;
             context.fill(panelX, panelY, w - 10, panelY + 25 + nearby.size() * 17, 0xC9101722);
             context.fill(panelX, panelY, w - 10, panelY + 2, 0xFF000000 | accent());
-            context.drawTextWithShadow(client.textRenderer, font("PLAYER ESP  /  100m"),
+            context.drawTextWithShadow(client.textRenderer, font("ESP  /  PLAYERS"),
                     panelX + 8, panelY + 8, 0xFF62E8FF);
             for (int i = 0; i < nearby.size(); i++) {
                 var p = nearby.get(i);
@@ -927,13 +915,13 @@ public class MyMod implements ClientModInitializer {
             int x0 = px(), y0 = py(), w = panelW(), h = panelH();
             context.fill(0, 0, width, height, 0x88000000);
             context.fill(x0 - 4, y0 - 4, x0 + w + 4, y0 + h + 4, 0x55000000);
-            context.fill(x0, y0, x0 + w, y0 + h, 0xF10D1118);
+            context.fill(x0, y0, x0 + w, y0 + h, 0xF10A111B);
             context.fill(x0, y0, x0 + w, y0 + 2, 0xFF62E8FF);
-            context.fill(x0, y0 + 2, x0 + 148, y0 + h, 0xF1161C26);
+            context.fill(x0, y0 + 2, x0 + 148, y0 + h, 0xF1131E2A);
             context.fill(x0 + 148, y0 + 2, x0 + 149, y0 + h - 1, 0xFF303A49);
             context.fill(x0 + 149, y0 + 48, x0 + w - 12, y0 + 49, 0xFF303A49);
 
-            context.drawTextWithShadow(textRenderer, font("◆  SHADOWL"), x0 + 14, y0 + 13, 0xFF62E8FF);
+            context.drawTextWithShadow(textRenderer, font("SHADOWL  /  CLIENT"), x0 + 14, y0 + 13, 0xFF62E8FF);
             context.drawTextWithShadow(textRenderer, font("VISUALS  /  1.21.11"), x0 + 14, y0 + 29, 0xFF8795A8);
 
             String[] icons = {"⚔", "➤", "◉", "♟", "▣", "⚙"};
@@ -974,17 +962,19 @@ public class MyMod implements ClientModInitializer {
                 if (cy + 36 > y0 + h - 14) break;
                 int i = list[r];
                 boolean hot = in(mouseX, mouseY, cx, cy, cardW, 36);
-                context.fill(cx, cy, cx + cardW, cy + 36, hot ? 0xFF222F3E : 0xFF1B2531);
+                context.fill(cx, cy, cx + cardW, cy + 36, hot ? 0xFF26394A : 0xFF17232F);
+                if (ON[i]) context.fill(cx, cy, cx + 3, cy + 36, 0xFF62E8FF);
                 context.fill(cx, cy, cx + cardW, cy + 1, 0xFF354252);
                 context.drawTextWithShadow(textRenderer, font(NAMES[i]), cx + 10, cy + 7, 0xFFF0F4F8);
-                String bindLabel = BINDS[i] == 0 ? "СКМ: назначить клавишу" : "KEY: " + BINDS[i];
+                String bindLabel = BINDS[i] == 0 ? "ПКМ: назначить bind"
+                        : BINDS[i] >= 1000 ? "MOUSE: " + (BINDS[i] - 999) : "KEY: " + BINDS[i];
                 context.drawTextWithShadow(textRenderer, font(bindLabel), cx + 10, cy + 22, 0xFF8293A6);
                 int tx = cx + cardW - 42;
                 context.fill(tx, cy + 11, tx + 31, cy + 25, ON[i] ? 0xFF247D83 : 0xFF46505D);
                 int knob = ON[i] ? tx + 19 : tx + 3;
                 context.fill(knob, cy + 13, knob + 10, cy + 23, 0xFFFFFFFF);
             }
-            context.drawTextWithShadow(textRenderer, font("ЛКМ: toggle   ПКМ: настройки   СКМ: bind   /: поиск   Esc: закрыть"),
+            context.drawTextWithShadow(textRenderer, font("ЛКМ: включить   ПКМ: назначить bind   /: поиск   Esc: закрыть"),
                     x0 + 166, y0 + h - 18, 0xFF8293A6);
         }
 
@@ -1021,6 +1011,12 @@ public class MyMod implements ClientModInitializer {
         @Override
         public boolean mouseClicked(net.minecraft.client.gui.Click click, boolean doubled) {
             double mx = click.x(), my = click.y();
+            if (waitingBind >= 0) {
+                BINDS[waitingBind] = 1000 + click.button();
+                waitingBind = -1;
+                saveSettings();
+                return true;
+            }
             int x0 = px(), y0 = py(), w = panelW(), h = panelH();
             if (click.button() == 0) {
                 for (int c = 0; c < CATS.length; c++) {
@@ -1043,9 +1039,8 @@ public class MyMod implements ClientModInitializer {
                 if (cy + 36 > y0 + h - 14) break;
                 if (!in(mx, my, cx, cy, cardW, 36)) continue;
                 int i = list[r];
-                if (click.button() == 2) { waitingBind = i; return true; }
-                if (click.button() == 1 && hasSettings(i)) client.setScreen(new Settings(i));
-                else if (click.button() == 0) {
+                if (click.button() == 1) { waitingBind = i; return true; }
+                if (click.button() == 0) {
                     ON[i] = !ON[i];
                     if (i == 3) zoomEnabled = ON[i];
                     if (i == 8 && !ON[i]) client.options.sprintKey.setPressed(false);
