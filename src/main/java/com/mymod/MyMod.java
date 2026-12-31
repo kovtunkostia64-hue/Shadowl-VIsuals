@@ -1014,6 +1014,7 @@ public class MyMod implements ClientModInitializer {
                 if (cy + 36 > y0 + h - 14) break;
                 if (!in(mx, my, cx, cy, cardW, 36)) continue;
                 int i = list[r];
+                if (click.button() == 2) { waitingBind = i; return true; }
                 if (click.button() == 1 && hasSettings(i)) client.setScreen(new Settings(i));
                 else if (click.button() == 0) {
                     ON[i] = !ON[i];
