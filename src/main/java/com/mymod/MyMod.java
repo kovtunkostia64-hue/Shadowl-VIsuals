@@ -263,8 +263,10 @@ public class MyMod implements ClientModInitializer {
             }
             if (third) cosmetics(client, feet);
             if (ON[29]) {
-                var target = nearestPlayer(client, 24.0);
-                if (target != null) {
+                // Render every player in a 100-block sphere; do not filter by line of sight.
+                for (var target : client.world.getPlayers()) {
+                    if (target == client.player || !target.isAlive() || target.isSpectator()
+                            || client.player.squaredDistanceTo(target) > 100.0 * 100.0) continue;
                     var box = target.getBoundingBox().expand(0.08);
                     Vec3d[] p = {
                         new Vec3d(box.minX, box.minY, box.minZ), new Vec3d(box.maxX, box.minY, box.minZ),
