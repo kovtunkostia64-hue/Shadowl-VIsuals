@@ -38,10 +38,10 @@ public class MyMod implements ClientModInitializer {
     private static boolean showHud = true;
     private static final String[] NAMES = {"FPS", "Координаты", "WASD", "Зум", "CPS", "Пинг", "Часы", "Броня", "Авто-бег",
             "След", "Кит. шляпа", "Круг прыжка", "Эффект удара", "Звук удара", "Прицел", "Цель", "Зелья", "Название", "Яркость",
-            "Частицы", "Время", "Без дождя", "Аура", "Крылья", "Блок", "Тонировка", "Небесное сияние"};
+            "Частицы", "Время", "Без дождя", "Аура", "Крылья", "Блок", "Тонировка", "Небесное сияние", "Trigger Bot"};
     private static final boolean[] ON = {true, true, true, true, true, true, true, true, false,
             false, false, true, true, true, false, true, true, true, false,
-            false, false, false, false, false, false, false, true};
+            false, false, false, false, false, false, false, true, false};
     public static float zoomFactor = 4;
     private static final String[] SET_NAMES = {"Сила зума", "Длина следа", "Толщина следа", "Ширина шляпы",
             "Высота шляпы", "Радиус круга", "Частиц удара", "Тон звука", "Длина прицела", "Отступ прицела", "Оттенок",
@@ -143,6 +143,16 @@ public class MyMod implements ClientModInitializer {
             return;
         }
         if (ON[8] && client.currentScreen == null) client.options.sprintKey.setPressed(true);
+
+        // Trigger Bot: attack only a player currently under the crosshair.
+        if (ON[27] && client.currentScreen == null && client.interactionManager != null
+                && client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult target
+                && target.getEntity() instanceof net.minecraft.entity.player.PlayerEntity
+                && target.getEntity() != client.player && target.getEntity().isAlive()
+                && client.player.getAttackCooldownProgress(0.5f) >= 1.0f) {
+            client.interactionManager.attackEntity(client.player, target.getEntity());
+            client.player.swingHand(net.minecraft.util.Hand.MAIN_HAND);
+        }
 
         double x = client.player.getX(), y = client.player.getY(), z = client.player.getZ();
         if (ON[9]) trail.add(new Vec3d(x, y + 0.1, z));
@@ -811,7 +821,7 @@ public class MyMod implements ClientModInitializer {
                 "HUD, экран и информационные панели",
                 "Дополнительные настройки клиента"};
         private static final int[][] COLUMNS = {
-                {12, 13, 14, 15},
+                {12, 13, 14, 15, 27},
                 {3, 8, 9, 11},
                 {18, 19, 20, 21, 22, 23, 24, 26},
                 {7, 10, 16},
