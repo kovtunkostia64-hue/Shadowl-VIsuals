@@ -508,12 +508,12 @@ public class MyMod implements ClientModInitializer {
             int panelX = w - 164, panelY = 12;
             context.fill(panelX, panelY, w - 10, panelY + 25 + nearby.size() * 17, 0xC9101722);
             context.fill(panelX, panelY, w - 10, panelY + 2, 0xFF000000 | accent());
-            context.drawTextWithShadow(textRenderer, font("PLAYER ESP  /  100m"),
+            context.drawTextWithShadow(client.textRenderer, font("PLAYER ESP  /  100m"),
                     panelX + 8, panelY + 8, 0xFF62E8FF);
             for (int i = 0; i < nearby.size(); i++) {
                 var p = nearby.get(i);
                 int distance = (int) Math.round(client.player.distanceTo(p));
-                context.drawTextWithShadow(textRenderer,
+                context.drawTextWithShadow(client.textRenderer,
                         font(p.getName().getString() + "  " + distance + "m"),
                         panelX + 8, panelY + 27 + i * 17, 0xFFE7EDF5);
             }
@@ -977,7 +977,7 @@ public class MyMod implements ClientModInitializer {
                 context.fill(cx, cy, cx + cardW, cy + 36, hot ? 0xFF222F3E : 0xFF1B2531);
                 context.fill(cx, cy, cx + cardW, cy + 1, 0xFF354252);
                 context.drawTextWithShadow(textRenderer, font(NAMES[i]), cx + 10, cy + 7, 0xFFF0F4F8);
-                String bindLabel = BINDS[i] == 0 ? "СКМ: назначить клавишу" : "BIND: " + InputUtil.fromKeyCode(BINDS[i], 0).getLocalizedText().getString();
+                String bindLabel = BINDS[i] == 0 ? "СКМ: назначить клавишу" : "KEY: " + BINDS[i];
                 context.drawTextWithShadow(textRenderer, font(bindLabel), cx + 10, cy + 22, 0xFF8293A6);
                 int tx = cx + cardW - 42;
                 context.fill(tx, cy + 11, tx + 31, cy + 25, ON[i] ? 0xFF247D83 : 0xFF46505D);
