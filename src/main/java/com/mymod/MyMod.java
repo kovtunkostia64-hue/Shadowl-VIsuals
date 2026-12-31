@@ -38,10 +38,10 @@ public class MyMod implements ClientModInitializer {
     private static boolean showHud = true;
     private static final String[] NAMES = {"FPS", "Координаты", "WASD", "Зум", "CPS", "Пинг", "Часы", "Броня", "Авто-бег",
             "След", "Кит. шляпа", "Круг прыжка", "Эффект удара", "Звук удара", "Прицел", "Цель", "Зелья", "Название", "Яркость",
-            "Частицы", "Время", "Без дождя", "Аура", "Крылья", "Блок", "Тонировка", "Небесное сияние", "Trigger Bot"};
+            "Частицы", "Время", "Без дождя", "Аура", "Крылья", "Блок", "Тонировка", "Небесное сияние", "Trigger Bot", "Aura", "Target ESP"};
     private static final boolean[] ON = {true, true, true, true, true, true, true, true, false,
             false, false, true, true, true, false, true, true, true, false,
-            false, false, false, false, false, false, false, true, false};
+            false, false, false, false, false, false, false, true, false, false, true};
     public static float zoomFactor = 4;
     private static final String[] SET_NAMES = {"Сила зума", "Длина следа", "Толщина следа", "Ширина шляпы",
             "Высота шляпы", "Радиус круга", "Частиц удара", "Тон звука", "Длина прицела", "Отступ прицела", "Оттенок",
@@ -53,7 +53,7 @@ public class MyMod implements ClientModInitializer {
             {0, 7, 1}, {0, 6, 1}, {0, 5, 1}};
     private static final float[] VAL = {4, 30, 3, 0.6f, 0.35f, 0.8f, 15, 1.5f, 5, 3, 0, 0, 5, 18000, 1, 0, 0, 0};
     private static final int[] PALETTE = {0x62E8FF, 0x8B7CFF, 0xFF72C6, 0x7CFFB2};
-    private static boolean brightWas;
+    private static boolean brightWas;\n    private static final int[] BINDS = new int[NAMES.length];\n    private static final boolean[] BIND_WAS_DOWN = new boolean[NAMES.length];
 
     private static Text font(String value) {
         return Text.literal(value).styled(style -> style.withFont(
@@ -75,7 +75,7 @@ public class MyMod implements ClientModInitializer {
 
     private static void saveSettings() {
         ArrayList<String> out = new ArrayList<>();
-        for (float v : VAL) out.add(String.valueOf(v));
+        for (float v : VAL) out.add(String.valueOf(v));\n        for (int key : BINDS) out.add(String.valueOf(key));
         try {
             java.nio.file.Files.write(settingsFile(), out);
         } catch (java.io.IOException ignored) {
@@ -143,6 +143,23 @@ public class MyMod implements ClientModInitializer {
             return;
         }
         if (ON[8] && client.currentScreen == null) client.options.sprintKey.setPressed(true);
+        for (int i = 0; i < BINDS.length; i++) {
+            boolean down = BINDS[i] > 0 && InputUtil.isKeyPressed(client.getWindow(), BINDS[i]);
+            if (down && !BIND_WAS_DOWN[i] && client.currentScreen == null) {
+                ON[i] = !ON[i];
+                if (i == 3) zoomEnabled = ON[i];
+            }
+            BIND_WAS_DOWN[i] = down;
+        }
+
+        if (ON[28] && client.currentScreen == null && client.interactionManager != null
+                && client.player.getAttackCooldownProgress(0.5f) >= 1.0f) {
+            net.minecraft.entity.player.PlayerEntity target = nearestPlayer(client, 4.5);
+            if (target != null) {
+                client.interactionManager.attackEntity(client.player, target);
+                client.player.swingHand(net.minecraft.util.Hand.MAIN_HAND);
+            }
+        }
 
         // Trigger Bot: attack only a player currently under the crosshair.
         if (ON[27] && client.currentScreen == null && client.interactionManager != null
@@ -193,6 +210,21 @@ public class MyMod implements ClientModInitializer {
         if (ON[21]) client.world.setRainGradient(0);
     }
 
+    private static net.minecraft.entity.player.PlayerEntity nearestPlayer(MinecraftClient client, double range) {
+        if (client.player == null || client.world == null) return null;
+        net.minecraft.entity.player.PlayerEntity best = null;
+        double bestDistance = range * range;
+        for (var candidate : client.world.getPlayers()) {
+            if (candidate == client.player || !candidate.isAlive() || candidate.isSpectator()) continue;
+            double distance = client.player.squaredDistanceTo(candidate);
+            if (distance < bestDistance && client.player.canSee(candidate)) {
+                bestDistance = distance;
+                best = candidate;
+            }
+        }
+        return best;
+    }
+
     private static void drawWorld() {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null) return;
@@ -230,6 +262,19 @@ public class MyMod implements ClientModInitializer {
                 }
             }
             if (third) cosmetics(client, feet);
+            if (ON[29]) {
+                var target = nearestPlayer(client, 24.0);
+                if (target != null) {
+                    var box = target.getBoundingBox().expand(0.08);
+                    Vec3d[] p = {
+                        new Vec3d(box.minX, box.minY, box.minZ), new Vec3d(box.maxX, box.minY, box.minZ),
+                        new Vec3d(box.minX, box.minY, box.maxZ), new Vec3d(box.maxX, box.minY, box.maxZ),
+                        new Vec3d(box.minX, box.maxY, box.minZ), new Vec3d(box.maxX, box.maxY, box.minZ),
+                        new Vec3d(box.minX, box.maxY, box.maxZ), new Vec3d(box.maxX, box.maxY, box.maxZ)};
+                    int[][] edges = {{0,1},{0,2},{1,3},{2,3},{4,5},{4,6},{5,7},{6,7},{0,4},{1,5},{2,6},{3,7}};
+                    for (int[] edge : edges) GizmoDrawing.line(p[edge[0]], p[edge[1]], 0xFF000000 | accent(), 2.2f);
+                }
+            }
             if (ON[24] && client.crosshairTarget instanceof net.minecraft.util.hit.BlockHitResult hit
                     && hit.getType() == net.minecraft.util.hit.HitResult.Type.BLOCK) {
                 var pos = hit.getBlockPos();
@@ -821,14 +866,14 @@ public class MyMod implements ClientModInitializer {
                 "HUD, экран и информационные панели",
                 "Дополнительные настройки клиента"};
         private static final int[][] COLUMNS = {
-                {12, 13, 14, 15, 27},
+                {12, 13, 14, 15, 27, 28, 29},
                 {3, 8, 9, 11},
                 {18, 19, 20, 21, 22, 23, 24, 26},
                 {7, 10, 16},
                 {0, 1, 2, 4, 5, 6},
                 {17, 25}};
         private static int cat;
-        private String search = "";
+        private String search = "";\n        private int waitingBind = -1;
 
         Menu() { super(Text.literal("Shadowl Visuals")); }
 
@@ -910,7 +955,7 @@ public class MyMod implements ClientModInitializer {
                 int knob = ON[i] ? tx + 19 : tx + 3;
                 context.fill(knob, cy + 13, knob + 10, cy + 23, 0xFFFFFFFF);
             }
-            context.drawTextWithShadow(textRenderer, font("ЛКМ: переключить   ПКМ: настройки   /: поиск   Esc: закрыть"),
+            context.drawTextWithShadow(textRenderer, font("ЛКМ: toggle   ПКМ: настройки   СКМ: bind   /: поиск   Esc: закрыть"),
                     x0 + 166, y0 + h - 18, 0xFF8293A6);
         }
 
