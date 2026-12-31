@@ -971,6 +971,13 @@ public class MyMod implements ClientModInitializer {
 
         @Override
         public boolean keyPressed(net.minecraft.client.input.KeyInput input) {
+            if (waitingBind >= 0) {
+                if (input.key() == GLFW.GLFW_KEY_ESCAPE) BINDS[waitingBind] = 0;
+                else if (input.key() != GLFW.GLFW_KEY_UNKNOWN) BINDS[waitingBind] = input.key();
+                waitingBind = -1;
+                saveSettings();
+                return true;
+            }
             if (input.key() == GLFW.GLFW_KEY_BACKSPACE && !search.isEmpty()) {
                 search = search.substring(0, search.length() - 1);
                 return true;
