@@ -53,7 +53,9 @@ public class MyMod implements ClientModInitializer {
             {0, 7, 1}, {0, 6, 1}, {0, 5, 1}};
     private static final float[] VAL = {4, 30, 3, 0.6f, 0.35f, 0.8f, 15, 1.5f, 5, 3, 0, 0, 5, 18000, 1, 0, 0, 0};
     private static final int[] PALETTE = {0x62E8FF, 0x8B7CFF, 0xFF72C6, 0x7CFFB2};
-    private static boolean brightWas;\n    private static final int[] BINDS = new int[NAMES.length];\n    private static final boolean[] BIND_WAS_DOWN = new boolean[NAMES.length];
+    private static boolean brightWas;
+    private static final int[] BINDS = new int[NAMES.length];
+    private static final boolean[] BIND_WAS_DOWN = new boolean[NAMES.length];
 
     private static Text font(String value) {
         return Text.literal(value).styled(style -> style.withFont(
@@ -75,7 +77,8 @@ public class MyMod implements ClientModInitializer {
 
     private static void saveSettings() {
         ArrayList<String> out = new ArrayList<>();
-        for (float v : VAL) out.add(String.valueOf(v));\n        for (int key : BINDS) out.add(String.valueOf(key));
+        for (float v : VAL) out.add(String.valueOf(v));
+        for (int key : BINDS) out.add(String.valueOf(key));
         try {
             java.nio.file.Files.write(settingsFile(), out);
         } catch (java.io.IOException ignored) {
@@ -875,7 +878,8 @@ public class MyMod implements ClientModInitializer {
                 {0, 1, 2, 4, 5, 6},
                 {17, 25}};
         private static int cat;
-        private String search = "";\n        private int waitingBind = -1;
+        private String search = "";
+        private int waitingBind = -1;
 
         Menu() { super(Text.literal("Shadowl Visuals")); }
 
