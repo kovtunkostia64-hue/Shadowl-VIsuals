@@ -913,69 +913,96 @@ public class MyMod implements ClientModInitializer {
         @Override
         public void render(DrawContext context, int mouseX, int mouseY, float delta) {
             int x0 = px(), y0 = py(), w = panelW(), h = panelH();
-            context.fill(0, 0, width, height, 0x88000000);
-            context.fill(x0 - 4, y0 - 4, x0 + w + 4, y0 + h + 4, 0x55000000);
-            context.fill(x0, y0, x0 + w, y0 + h, 0xF10A111B);
-            context.fill(x0, y0, x0 + w, y0 + 2, 0xFF62E8FF);
-            context.fill(x0, y0 + 2, x0 + 148, y0 + h, 0xF1131E2A);
-            context.fill(x0 + 148, y0 + 2, x0 + 149, y0 + h - 1, 0xFF303A49);
-            context.fill(x0 + 149, y0 + 48, x0 + w - 12, y0 + 49, 0xFF303A49);
+            int side = Math.min(166, Math.max(132, w / 4));
+            int contentX = x0 + side + 22;
+            int contentW = w - side - 40;
+            context.fill(0, 0, width, height, 0xA900050B);
+            context.fill(x0 - 5, y0 - 5, x0 + w + 5, y0 + h + 5, 0x44000000);
+            context.fill(x0, y0, x0 + w, y0 + h, 0xF20B111B);
+            context.fill(x0, y0, x0 + w, y0 + 3, 0xFF63E7F5);
+            context.fill(x0, y0 + 3, x0 + side, y0 + h, 0xF5101926);
+            context.fill(x0 + side, y0 + 3, x0 + side + 1, y0 + h, 0xFF263747);
 
-            context.drawTextWithShadow(textRenderer, font("SHADOWL  /  CLIENT"), x0 + 14, y0 + 13, 0xFF62E8FF);
-            context.drawTextWithShadow(textRenderer, font("VISUALS  /  1.21.11"), x0 + 14, y0 + 29, 0xFF8795A8);
+            // Brand and sidebar
+            context.fill(x0 + 14, y0 + 14, x0 + 43, y0 + 43, 0xFF173A4B);
+            context.drawCenteredTextWithShadow(textRenderer, font("S"), x0 + 28, y0 + 23, 0xFF63E7F5);
+            context.drawTextWithShadow(textRenderer, font("SHADOWL"), x0 + 51, y0 + 16, 0xFFF2F7FC);
+            context.drawTextWithShadow(textRenderer, font("VISUAL CLIENT"), x0 + 51, y0 + 30, 0xFF8295A8);
+            context.drawTextWithShadow(textRenderer, font("WORKSPACE"), x0 + 15, y0 + 61, 0xFF71869B);
 
             String[] icons = {"⚔", "➤", "◉", "♟", "▣", "⚙"};
-            context.drawTextWithShadow(textRenderer, font("МОДУЛИ"), x0 + 14, y0 + 58, 0xFF8795A8);
             for (int c = 0; c < CATS.length; c++) {
-                int cy = y0 + 76 + c * 29;
+                int cy = y0 + 78 + c * 31;
                 boolean selected = c == cat;
-                if (selected || in(mouseX, mouseY, x0 + 8, cy, 132, 25))
-                    context.fill(x0 + 8, cy, x0 + 140, cy + 25, selected ? 0xFF263D52 : 0xFF202B39);
-                if (selected) context.fill(x0 + 8, cy, x0 + 11, cy + 25, 0xFF62E8FF);
-                context.drawTextWithShadow(textRenderer, font(icons[c] + "  " + CATS[c]),
-                        x0 + 18, cy + 8, selected ? 0xFF62E8FF : 0xFFE7EDF5);
+                boolean hovered = in(mouseX, mouseY, x0 + 9, cy, side - 18, 27);
+                if (selected) {
+                    context.fill(x0 + 9, cy, x0 + side - 9, cy + 27, 0xFF1D3948);
+                    context.fill(x0 + 9, cy + 5, x0 + 12, cy + 22, 0xFF63E7F5);
+                } else if (hovered) {
+                    context.fill(x0 + 9, cy, x0 + side - 9, cy + 27, 0xFF1A2735);
+                }
+                context.drawTextWithShadow(textRenderer, font(icons[c]), x0 + 20, cy + 8,
+                        selected ? 0xFF63E7F5 : 0xFF9AABBB);
+                context.drawTextWithShadow(textRenderer, font(CATS[c]), x0 + 42, cy + 8,
+                        selected ? 0xFFF4FAFF : 0xFFB7C3CF);
             }
 
-            int foot = y0 + h - 76;
-            context.fill(x0 + 10, foot, x0 + 138, foot + 1, 0xFF303A49);
-            context.drawTextWithShadow(textRenderer, font("НАСТРОЙКИ"), x0 + 14, foot + 10, 0xFF8795A8);
-            context.fill(x0 + 10, foot + 27, x0 + 138, foot + 51, 0xFF263344);
-            context.drawCenteredTextWithShadow(textRenderer, font("Косметика"), x0 + 74, foot + 35, 0xFFEAF1F7);
-            context.fill(x0 + 10, foot + 54, x0 + 138, foot + 78, 0xFF263344);
-            context.drawCenteredTextWithShadow(textRenderer, font("Редактор HUD"), x0 + 74, foot + 62, 0xFFEAF1F7);
+            int foot = y0 + h - 78;
+            context.fill(x0 + 12, foot, x0 + side - 12, foot + 1, 0xFF2A3948);
+            context.drawTextWithShadow(textRenderer, font("PERSONALIZE"), x0 + 15, foot + 10, 0xFF71869B);
+            int wardrobeY = foot + 25;
+            context.fill(x0 + 10, wardrobeY, x0 + side - 10, wardrobeY + 22, 0xFF1C2A38);
+            context.drawTextWithShadow(textRenderer, font("✦  Cosmetics"), x0 + 19, wardrobeY + 7, 0xFFDCE7F0);
+            context.fill(x0 + 10, wardrobeY + 28, x0 + side - 10, wardrobeY + 50, 0xFF1C2A38);
+            context.drawTextWithShadow(textRenderer, font("▦  HUD Editor"), x0 + 19, wardrobeY + 35, 0xFFDCE7F0);
 
-            context.drawTextWithShadow(textRenderer, font(CATS[cat]), x0 + 166, y0 + 14, 0xFFFFFFFF);
-            context.drawTextWithShadow(textRenderer, font(CAT_DESC[cat]), x0 + 166, y0 + 29, 0xFF9AA8B8);
-            int sx = x0 + w - 174;
-            context.fill(sx, y0 + 10, sx + 158, y0 + 34, 0xFF202A37);
-            context.drawTextWithShadow(textRenderer, font("⌕  " + (search.isEmpty() ? "Поиск модулей..." : search)),
-                    sx + 9, y0 + 18, 0xFFB8C3D0);
+            // Main header
+            context.drawTextWithShadow(textRenderer, font("MODULES  /  " + CATS[cat].toUpperCase(java.util.Locale.ROOT)),
+                    contentX, y0 + 15, 0xFFF2F7FC);
+            context.drawTextWithShadow(textRenderer, font(CAT_DESC[cat]), contentX, y0 + 31, 0xFF8799AA);
+            int active = 0;
+            for (int i = 0; i < ON.length; i++) if (ON[i]) active++;
+            context.fill(contentX, y0 + 49, contentX + contentW, y0 + 50, 0xFF2B3948);
+            context.fill(contentX + contentW - 144, y0 + 12, contentX + contentW, y0 + 37, 0xFF172431);
+            context.drawTextWithShadow(textRenderer, font("●  " + active + " ACTIVE"), contentX + contentW - 133, y0 + 20, 0xFF63E7C4);
+            int sx = contentX;
+            context.fill(sx, y0 + 57, sx + contentW, y0 + 82, 0xFF15212D);
+            context.drawTextWithShadow(textRenderer, font("⌕"), sx + 10, y0 + 65, 0xFF63E7F5);
+            context.drawTextWithShadow(textRenderer, font(search.isEmpty() ? "Search modules..." : search),
+                    sx + 27, y0 + 65, 0xFFB9C6D2);
 
             int[] list = visibleModules();
-            int cardW = Math.min(254, (w - 190) / 2);
-            int gap = 12;
-            int baseX = x0 + 166;
+            int gap = 10;
+            int cardW = Math.max(100, (contentW - gap) / 2);
+            int cardH = 56;
+            int startY = y0 + 93;
+            int rows = Math.max(1, (h - 126) / (cardH + 9));
             for (int r = 0; r < list.length; r++) {
                 int col = r % 2, row = r / 2;
-                int cx = baseX + col * (cardW + gap);
-                int cy = y0 + 58 + row * 42;
-                if (cy + 36 > y0 + h - 14) break;
+                if (row >= rows) break;
+                int cx = contentX + col * (cardW + gap);
+                int cy = startY + row * (cardH + 9);
                 int i = list[r];
-                boolean hot = in(mouseX, mouseY, cx, cy, cardW, 36);
-                context.fill(cx, cy, cx + cardW, cy + 36, hot ? 0xFF26394A : 0xFF17232F);
-                if (ON[i]) context.fill(cx, cy, cx + 3, cy + 36, 0xFF62E8FF);
-                context.fill(cx, cy, cx + cardW, cy + 1, 0xFF354252);
-                context.drawTextWithShadow(textRenderer, font(NAMES[i]), cx + 10, cy + 7, 0xFFF0F4F8);
-                String bindLabel = BINDS[i] == 0 ? "ПКМ: назначить bind"
-                        : BINDS[i] >= 1000 ? "MOUSE: " + (BINDS[i] - 999) : "KEY: " + BINDS[i];
-                context.drawTextWithShadow(textRenderer, font(bindLabel), cx + 10, cy + 22, 0xFF8293A6);
-                int tx = cx + cardW - 42;
-                context.fill(tx, cy + 11, tx + 31, cy + 25, ON[i] ? 0xFF247D83 : 0xFF46505D);
+                boolean hot = in(mouseX, mouseY, cx, cy, cardW, cardH);
+                context.fill(cx, cy, cx + cardW, cy + cardH, hot ? 0xFF203343 : 0xFF14212D);
+                context.fill(cx, cy, cx + cardW, cy + 1, 0xFF2A3A49);
+                if (ON[i]) context.fill(cx, cy + 1, cx + 3, cy + cardH, 0xFF63E7F5);
+                context.drawTextWithShadow(textRenderer, font(NAMES[i]), cx + 11, cy + 10, 0xFFF0F5FA);
+                String bindLabel = waitingBind == i ? "PRESS A KEY / MOUSE"
+                        : BINDS[i] == 0 ? "RMB  ·  SET BIND"
+                        : BINDS[i] >= 1000 ? "MOUSE " + (BINDS[i] - 999) : "KEY " + BINDS[i];
+                context.drawTextWithShadow(textRenderer, font(bindLabel), cx + 11, cy + 31,
+                        waitingBind == i ? 0xFF63E7F5 : 0xFF8497A9);
+                int tx = cx + cardW - 43;
+                context.fill(tx, cy + 20, tx + 32, cy + 36, ON[i] ? 0xFF267D80 : 0xFF354454);
                 int knob = ON[i] ? tx + 19 : tx + 3;
-                context.fill(knob, cy + 13, knob + 10, cy + 23, 0xFFFFFFFF);
+                context.fill(knob, cy + 22, knob + 10, cy + 34, 0xFFEAF7FA);
             }
-            context.drawTextWithShadow(textRenderer, font("ЛКМ: включить   ПКМ: назначить bind   /: поиск   Esc: закрыть"),
-                    x0 + 166, y0 + h - 18, 0xFF8293A6);
+
+            context.fill(contentX, y0 + h - 27, x0 + w - 18, y0 + h - 26, 0xFF2A3948);
+            context.drawTextWithShadow(textRenderer,
+                    font("LMB  Toggle     RMB  Bind     /  Search     ESC  Close"),
+                    contentX, y0 + h - 17, 0xFF8093A6);
         }
 
         @Override
