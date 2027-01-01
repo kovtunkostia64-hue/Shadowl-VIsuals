@@ -40,10 +40,10 @@ public class MyMod implements ClientModInitializer {
     private static boolean showHud = true;
     private static final String[] NAMES = {"FPS", "Координаты", "WASD", "Зум", "CPS", "Пинг", "Часы", "Броня", "Авто-бег",
             "След", "Кит. шляпа", "Круг прыжка", "Эффект удара", "Звук удара", "Прицел", "Цель", "Зелья", "Название", "Яркость",
-            "Частицы", "Время", "Без дождя", "Аура", "Крылья", "Блок", "Тонировка", "Небесное сияние", "Trigger Bot", "Aura", "ESP"};
+            "Частицы", "Время", "Без дождя", "Аура", "Крылья", "Блок", "Тонировка", "Небесное сияние", "Trigger Bot", "Aura", "ESP", "Новогодний вайб"};
     private static final boolean[] ON = {true, true, true, true, true, true, true, true, false,
             false, false, true, true, true, false, true, true, true, false,
-            false, false, false, false, false, false, false, true, false, false, true};
+            false, false, false, false, false, false, false, true, false, false, true, false};
     public static float zoomFactor = 4;
     private static final String[] SET_NAMES = {"Сила зума", "Длина следа", "Толщина следа", "Ширина шляпы",
             "Высота шляпы", "Радиус круга", "Частиц удара", "Тон звука", "Длина прицела", "Отступ прицела", "Оттенок",
@@ -218,6 +218,25 @@ public class MyMod implements ClientModInitializer {
                     z + Math.sin(a) * radius, 0, 0.006, 0);
         }
         if (ON[21]) client.world.setRainGradient(0);
+
+        // Optional New Year ambience: soft snowfall and colorful festive sparkles.
+        if (ON[30]) {
+            for (int i = 0; i < 3; i++) {
+                double sx = x + Math.random() * 18 - 9;
+                double sy = y + 3 + Math.random() * 8;
+                double sz = z + Math.random() * 18 - 9;
+                client.world.addParticleClient(ParticleTypes.SNOWFLAKE, sx, sy, sz,
+                        (Math.random() - 0.5) * 0.015, -0.035 - Math.random() * 0.025,
+                        (Math.random() - 0.5) * 0.015);
+            }
+            if (client.world.getTime() % 4 == 0) {
+                int[] festive = {0xFFFFD166, 0xFFFF6B6B, 0xFF7CFFB2, 0xFF8BD5FF};
+                int color = festive[(int) (Math.random() * festive.length)];
+                DustParticleEffect sparkle = new DustParticleEffect(color, 0.8f);
+                client.world.addParticleClient(sparkle, x + Math.random() * 10 - 5,
+                        y + 1 + Math.random() * 4, z + Math.random() * 10 - 5, 0, 0.015, 0);
+            }
+        }
     }
 
     private static net.minecraft.entity.player.PlayerEntity nearestPlayer(MinecraftClient client, double range) {
@@ -899,7 +918,7 @@ public class MyMod implements ClientModInitializer {
                 {18, 19, 20, 21, 22, 23, 24, 26},
                 {7, 10, 16},
                 {0, 1, 2, 4, 5, 6},
-                {17, 25}};
+                {17, 25, 30}};
         private static int cat;
         private String search = "";
         private int waitingBind = -1;
