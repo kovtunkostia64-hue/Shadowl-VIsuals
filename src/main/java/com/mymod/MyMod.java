@@ -350,19 +350,25 @@ public class MyMod implements ClientModInitializer {
         int pack = (int) VAL[17];
         int accentColor = 0xFF000000 | accent();
 
-        // Hats: stacked solid cuboids, not wireframe outlines.
+        // Detailed voxel-style cosmetics: layered shells, trim, gems and animated accents.
+        double pulse = 0.5 + 0.5 * Math.sin(System.currentTimeMillis() / 360.0);
+        double bob = Math.sin(System.currentTimeMillis() / 520.0) * 0.025;
         if (hat == 1) { // classic cap
-            solidBox(feet, yaw, 0, headY + 0.02, 0, 0.72, 0.12, 0.72, accentColor);
-            solidBox(feet, yaw, 0, headY + 0.15, 0.02, 0.48, 0.20, 0.48, 0xFF263B59);
-            solidBox(feet, yaw, 0, headY + 0.04, -0.43, 0.62, 0.06, 0.28, 0xFF55DDF2);
+            solidBox(feet, yaw, 0, headY + 0.02 + bob, 0, 0.72, 0.12, 0.72, 0xFF172536);
+            solidBox(feet, yaw, 0, headY + 0.15 + bob, 0.02, 0.48, 0.20, 0.48, 0xFF263B59);
+            solidBox(feet, yaw, 0, headY + 0.04 + bob, -0.43, 0.62, 0.06, 0.28, 0xFF55DDF2);
+            solidBox(feet, yaw, 0, headY + 0.255 + bob, 0.02, 0.10, 0.035, 0.10, 0xFFFFD66B);
         } else if (hat == 2) { // halo
-            for (int i = 0; i < 12; i++) {
-                double a = Math.PI * 2 * i / 12.0;
-                solidBox(feet, yaw, Math.cos(a) * 0.30, headY + 0.30, Math.sin(a) * 0.30,
-                        0.18, 0.055, 0.12, 0xFFFFD85C);
+            for (int i = 0; i < 24; i++) {
+                double a = Math.PI * 2 * i / 24.0;
+                double shimmer = 0.025 * Math.sin(a * 3 + pulse * 2);
+                solidBox(feet, yaw, Math.cos(a) * 0.31, headY + 0.30 + shimmer + bob,
+                        Math.sin(a) * 0.31, 0.105, 0.045, 0.105,
+                        i % 3 == 0 ? 0xFFFFF2B0 : 0xFFFFD85C);
             }
         } else if (hat == 3) { // crown
-            solidBox(feet, yaw, 0, headY + 0.04, 0, 0.62, 0.12, 0.58, 0xFFFFC83D);
+            solidBox(feet, yaw, 0, headY + 0.04 + bob, 0, 0.62, 0.12, 0.58, 0xFFB77A19);
+            solidBox(feet, yaw, 0, headY + 0.105 + bob, 0, 0.56, 0.035, 0.52, 0xFFFFD34D);
             for (int i = 0; i < 5; i++) {
                 double x = -0.25 + i * 0.125;
                 solidBox(feet, yaw, x, headY + 0.17 + (i % 2) * 0.09, 0, 0.10, 0.22, 0.12, 0xFFFFE68A);
@@ -378,9 +384,10 @@ public class MyMod implements ClientModInitializer {
             solidBox(feet, yaw, 0, headY + 0.27, 0, 0.48, 0.42, 0.46, 0xFF242638);
             solidBox(feet, yaw, 0, headY + 0.08, -0.235, 0.49, 0.06, 0.025, 0xFF62E8FF);
         } else if (hat == 6) { // crystal
-            solidBox(feet, yaw, 0, headY + 0.20, 0, 0.24, 0.40, 0.24, 0xFF62E8FF);
-            solidBox(feet, yaw, 0, headY + 0.43, 0, 0.12, 0.16, 0.12, 0xFFB18CFF);
-            solidBox(feet, yaw, 0, headY + 0.12, -0.14, 0.08, 0.22, 0.06, 0xFFDAFFFF);
+            solidBox(feet, yaw, 0, headY + 0.20 + bob, 0, 0.24, 0.40, 0.24, 0xFF168BAA);
+            solidBox(feet, yaw, 0, headY + 0.43 + bob, 0, 0.12, 0.16, 0.12, 0xFFB18CFF);
+            solidBox(feet, yaw, 0, headY + 0.12 + bob, -0.14, 0.08, 0.22, 0.06, 0xFFDAFFFF);
+            solidBox(feet, yaw, 0.13, headY + 0.22 + bob, -0.02, 0.035, 0.25, 0.035, 0xFFB9F7FF);
         } else if (hat == 7) { // galaxy crown
             for (int i = 0; i < 10; i++) {
                 double a = Math.PI * 2 * i / 10.0;
@@ -391,7 +398,7 @@ public class MyMod implements ClientModInitializer {
         }
 
         // Wings are built from overlapping solid feather segments with a slight flap.
-        double flap = Math.sin(System.currentTimeMillis() / 260.0) * 0.10;
+        double flap = Math.sin(System.currentTimeMillis() / 260.0) * 0.16;
         if (wings > 0) {
             for (int side = -1; side <= 1; side += 2) {
                 int wingColor = switch (wings) {
@@ -402,12 +409,16 @@ public class MyMod implements ClientModInitializer {
                     case 5 -> 0xFF62E8FF;
                     default -> 0xFFBCEBFF;
                 };
-                for (int feather = 0; feather < 5; feather++) {
-                    double outward = 0.38 + feather * 0.17;
-                    double down = feather * 0.13;
-                    solidBox(feet, yaw, side * outward, 1.22 - sneak + flap * (feather + 1),
-                            0.24 + feather * 0.035, 0.22, 0.48 - feather * 0.035,
-                            0.16, wingColor);
+                for (int feather = 0; feather < 7; feather++) {
+                    double outward = 0.32 + feather * 0.135;
+                    double down = feather * 0.105;
+                    double lift = flap * (0.35 + feather * 0.14);
+                    solidBox(feet, yaw, side * outward, 1.22 - sneak + lift - down * 0.22,
+                            0.24 + feather * 0.035, 0.19, 0.43 - feather * 0.025,
+                            0.13, wingColor);
+                    solidBox(feet, yaw, side * (outward + 0.015), 1.22 - sneak + lift - down,
+                            0.30 + feather * 0.035, 0.105, 0.24, 0.075,
+                            wings == 3 ? 0xFFFF8792 : (wings == 2 ? 0xFFFFFFFF : 0xFFBCEBFF));
                     if (wings == 2 || wings == 6) {
                         solidBox(feet, yaw, side * (outward + 0.02), 1.16 - sneak - down,
                                 0.34 + feather * 0.035, 0.12, 0.30, 0.10, 0xFFDAEFFF);
@@ -426,6 +437,8 @@ public class MyMod implements ClientModInitializer {
         if (pack == 1) {
             solidBox(feet, yaw, 0, backY, 0.30, 0.52, 0.62, 0.30, 0xFF26364A);
             solidBox(feet, yaw, 0, backY + 0.08, 0.47, 0.38, 0.34, 0.055, accentColor);
+            solidBox(feet, yaw, 0, backY + 0.08, 0.505, 0.20, 0.16, 0.025, 0xFFBCEBFF);
+            solidBox(feet, yaw, 0, backY + 0.36, 0.32, 0.58, 0.07, 0.34, 0xFF52657A);
             solidBox(feet, yaw, 0, backY - 0.20, 0.47, 0.22, 0.08, 0.055, 0xFFE8F4FF);
             for (int side = -1; side <= 1; side += 2)
                 solidBox(feet, yaw, side * 0.30, backY, 0.20, 0.09, 0.48, 0.10, 0xFF52657A);
@@ -446,12 +459,13 @@ public class MyMod implements ClientModInitializer {
             solidBox(feet, yaw, 0, backY + 0.12, 0.35, 0.34, 0.54, 0.05, 0x886B69FF);
         } else if (pack == 5) {
             double phase = System.currentTimeMillis() / 500.0;
+            double hover = Math.sin(phase * 1.4) * 0.08;
             for (int side = -1; side <= 1; side += 2) {
                 double dx = Math.cos(phase + side) * 0.42;
                 double dz = Math.sin(phase + side) * 0.24;
-                solidBox(feet, yaw, side * 0.28 + dx, backY + 0.28 + Math.sin(phase * 1.4) * 0.12,
+                solidBox(feet, yaw, side * 0.28 + dx, backY + 0.28 + hover,
                         0.28 + dz, 0.26, 0.16, 0.24, 0xFF62E8FF);
-                solidBox(feet, yaw, side * 0.28 + dx, backY + 0.28 + Math.sin(phase * 1.4) * 0.12,
+                solidBox(feet, yaw, side * 0.28 + dx, backY + 0.28 + hover,
                         0.28 + dz, 0.12, 0.24, 0.12, 0xFFB18CFF);
             }
         }
