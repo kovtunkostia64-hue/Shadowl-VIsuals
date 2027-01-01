@@ -114,7 +114,7 @@ public class MyMod implements ClientModInitializer {
         toggle = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.mymod.hud", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_H, category));
         menu = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "Mod menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, category));
+                "Mod menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_K, category));
 
         load();
         loadSettings();
