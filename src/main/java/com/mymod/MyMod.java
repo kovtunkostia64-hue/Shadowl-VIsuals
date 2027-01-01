@@ -219,22 +219,33 @@ public class MyMod implements ClientModInitializer {
         }
         if (ON[21]) client.world.setRainGradient(0);
 
-        // Optional New Year ambience: soft snowfall and colorful festive sparkles.
+        // New Year ambience: steady visible snowfall with throttled particle work.
         if (ON[30]) {
-            for (int i = 0; i < 3; i++) {
-                double sx = x + Math.random() * 18 - 9;
-                double sy = y + 3 + Math.random() * 8;
-                double sz = z + Math.random() * 18 - 9;
-                client.world.addParticleClient(ParticleTypes.SNOWFLAKE, sx, sy, sz,
-                        (Math.random() - 0.5) * 0.015, -0.035 - Math.random() * 0.025,
-                        (Math.random() - 0.5) * 0.015);
+            long worldTime = client.world.getTime();
+            if ((worldTime & 1L) == 0L) {
+                java.util.concurrent.ThreadLocalRandom random =
+                        java.util.concurrent.ThreadLocalRandom.current();
+                for (int i = 0; i < 4; i++) {
+                    double sx = x + random.nextDouble(-12.0, 12.0);
+                    double sy = y + random.nextDouble(9.0, 16.0);
+                    double sz = z + random.nextDouble(-12.0, 12.0);
+                    client.world.addParticleClient(ParticleTypes.SNOWFLAKE, sx, sy, sz,
+                            random.nextDouble(-0.008, 0.008),
+                            random.nextDouble(-0.085, -0.055),
+                            random.nextDouble(-0.008, 0.008));
+                }
             }
-            if (client.world.getTime() % 4 == 0) {
-                int[] festive = {0xFFFFD166, 0xFFFF6B6B, 0xFF7CFFB2, 0xFF8BD5FF};
-                int color = festive[(int) (Math.random() * festive.length)];
+            // One decorative sparkle every 12 ticks instead of spawning it continuously.
+            if (worldTime % 12L == 0L) {
+                int colorIndex = (int) ((worldTime / 12L) & 3L);
+                int color = switch (colorIndex) {
+                    case 0 -> 0xFFFFD166;
+                    case 1 -> 0xFFFF6B6B;
+                    case 2 -> 0xFF7CFFB2;
+                    default -> 0xFF8BD5FF;
+                };
                 DustParticleEffect sparkle = new DustParticleEffect(color, 0.8f);
-                client.world.addParticleClient(sparkle, x + Math.random() * 10 - 5,
-                        y + 1 + Math.random() * 4, z + Math.random() * 10 - 5, 0, 0.015, 0);
+                client.world.addParticleClient(sparkle, x + 2.0, y + 2.5, z + 2.0, 0, 0.015, 0);
             }
         }
     }
