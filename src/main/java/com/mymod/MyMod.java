@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.render.DrawStyle;
 import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
@@ -28,6 +29,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.Box;
 import net.minecraft.world.debug.gizmo.GizmoDrawing;
 import org.lwjgl.glfw.GLFW;
 
@@ -321,140 +323,136 @@ public class MyMod implements ClientModInitializer {
         draw(previous, root, color);
     }
 
+    // Add a genuinely filled 3D cuboid to the world gizmo renderer.
+    // The eight corners are rotated around the player's body yaw before the bounds are built.
+    private static void solidBox(Vec3d feet, double yaw, double x, double y, double z,
+                                 double sx, double sy, double sz, int color) {
+        double minX = Double.POSITIVE_INFINITY, minY = Double.POSITIVE_INFINITY, minZ = Double.POSITIVE_INFINITY;
+        double maxX = Double.NEGATIVE_INFINITY, maxY = Double.NEGATIVE_INFINITY, maxZ = Double.NEGATIVE_INFINITY;
+        for (int ix = -1; ix <= 1; ix += 2) {
+            for (int iy = -1; iy <= 1; iy += 2) {
+                for (int iz = -1; iz <= 1; iz += 2) {
+                    Vec3d p = at(feet, yaw, x + ix * sx * 0.5, y + iy * sy * 0.5, z + iz * sz * 0.5);
+                    minX = Math.min(minX, p.x); minY = Math.min(minY, p.y); minZ = Math.min(minZ, p.z);
+                    maxX = Math.max(maxX, p.x); maxY = Math.max(maxY, p.y); maxZ = Math.max(maxZ, p.z);
+                }
+            }
+        }
+        GizmoDrawing.box(new Box(minX, minY, minZ, maxX, maxY, maxZ), DrawStyle.filled(color));
+    }
+
     private static void cosmetics(MinecraftClient client, Vec3d feet) {
         double yaw = Math.toRadians(client.player.bodyYaw);
-        int color = 0xFF000000 | accent();
-        double sneak = client.player.isSneaking() ? 0.3 : 0;
-        Vec3d head = feet.add(0, client.player.getHeight() + 0.02, 0);
-        int hat = ON[10] ? Math.max(1, (int) VAL[15]) : 0;
-        if (hat == 1) {
-            circle(head, VAL[3], color);
-            for (int i = 0; i < 32; i++) {
-                double a = Math.PI * 2 * i / 32;
-                draw(head.add(0, VAL[4], 0), head.add(Math.cos(a) * VAL[3], 0, Math.sin(a) * VAL[3]), color & 0x90FFFFFF);
-            }
-        } else if (hat == 2) {
-            circle(head.add(0, 0.25, 0), 0.3, 0xFFFFE066);
-            circle(head.add(0, 0.27, 0), 0.3, 0xFFFFE066);
-        } else if (hat == 3) {
-            circle(head, 0.3, 0xFFFFC83D);
-            for (int i = 0; i < 16; i++) {
-                double a = Math.PI * 2 * i / 16;
-                draw(head.add(Math.cos(a) * 0.3, i % 2 == 0 ? 0.22 : 0.06, Math.sin(a) * 0.3),
-                        head.add(Math.cos(a + Math.PI / 8) * 0.3, i % 2 == 0 ? 0.06 : 0.22, Math.sin(a + Math.PI / 8) * 0.3),
-                        0xFFFFC83D);
-            }
-        } else if (hat == 4) {
-            for (int dir = -1; dir <= 1; dir += 2) {
-                Vec3d a = at(head, yaw, dir * 0.18, -0.08, 0), b = at(head, yaw, dir * 0.34, 0.12, 0);
-                draw(a, b, 0xFFE0203A);
-                draw(b, at(head, yaw, dir * 0.3, 0.32, 0), 0xFFE0203A);
-            }
-        } else if (hat == 5) {
-            circle(head, 0.42, color);
-            for (double up = 0; up <= 0.5; up += 0.1) circle(head.add(0, up, 0), 0.26, color);
-        } else if (hat == 6) {
-            Vec3d tip = head.add(0, 0.48, 0);
-            for (int i = 0; i < 4; i++) {
-                double a = Math.PI * 2 * i / 4;
-                Vec3d base = head.add(Math.cos(a) * 0.24, 0.05, Math.sin(a) * 0.24);
-                Vec3d next = head.add(Math.cos(a + Math.PI / 2) * 0.24, 0.05, Math.sin(a + Math.PI / 2) * 0.24);
-                draw(base, next, 0xFF62E8FF); draw(base, tip, 0xFFB18CFF);
-            }
-            circle(head.add(0, 0.05, 0), 0.24, 0xFF62E8FF);
-        } else if (hat == 7) {
-            double phase = System.currentTimeMillis() / 700.0;
-            for (int ring = 0; ring < 2; ring++) {
-                double tilt = ring == 0 ? 0.35 : -0.35;
-                for (int i = 0; i < 40; i++) {
-                    double a = phase + Math.PI * 2 * i / 40.0;
-                    double b = phase + Math.PI * 2 * (i + 1) / 40.0;
-                    Vec3d p1 = head.add(Math.cos(a) * 0.42, 0.18 + Math.sin(a) * tilt, Math.sin(a) * 0.42);
-                    Vec3d p2 = head.add(Math.cos(b) * 0.42, 0.18 + Math.sin(b) * tilt, Math.sin(b) * 0.42);
-                    draw(p1, p2, ring == 0 ? 0xFF62E8FF : 0xFFFF72C6);
-                }
-            }
-            for (int i = 0; i < 4; i++) {
-                double a = phase * 1.5 + i * Math.PI / 2;
-                Vec3d star = head.add(Math.cos(a) * 0.48, 0.18 + Math.sin(a) * 0.22, Math.sin(a) * 0.48);
-                draw(star.add(-0.06, 0, 0), star.add(0.06, 0, 0), 0xFFFFFFFF);
-                draw(star.add(0, -0.06, 0), star.add(0, 0.06, 0), 0xFFFFFFFF);
-            }
-        }
-
-        double flap = 0.3 + Math.sin(System.currentTimeMillis() / 250.0) * 0.2;
-        int wings = ON[23] ? Math.max(1, (int) VAL[16]) : 0;
-        for (int dir = -1; dir <= 1 && wings > 0; dir += 2) {
-            double base = 1.2 - sneak;
-            if (wings == 1) shape(feet, yaw, dir, flap, base, color,
-                    new double[][] {{0.6, 0.5}, {1.25, 0.6}, {0.9, 0.1}, {1.0, -0.3}, {0.4, -0.3}});
-            if (wings == 2) shape(feet, yaw, dir, flap, base, 0xFFFFFFFF,
-                    new double[][] {{0.4, 0.55}, {0.9, 0.8}, {1.3, 0.55}, {1.15, 0.25}, {1.0, -0.05}, {0.75, -0.3}, {0.45, -0.55}});
-            if (wings == 3) shape(feet, yaw, dir, flap, base, 0xFFB0102A,
-                    new double[][] {{0.5, 0.65}, {1.4, 0.7}, {1.15, 0.05}, {0.95, 0.25}, {0.7, -0.25}, {0.55, 0.05}, {0.25, -0.35}});
-            if (wings == 4) {
-                shape(feet, yaw, dir, flap, base, color,
-                        new double[][] {{0.35, 0.6}, {0.85, 0.75}, {1.05, 0.45}, {0.75, 0.1}});
-                shape(feet, yaw, dir, flap, base, 0xFFFF77D0,
-                        new double[][] {{0.7, -0.1}, {0.8, -0.45}, {0.45, -0.7}, {0.2, -0.4}});
-            }
-            if (wings == 5) {
-                shape(feet, yaw, dir, flap, base, 0xFF62E8FF,
-                        new double[][] {{0.35, 0.55}, {0.75, 0.72}, {1.2, 0.48}, {0.95, 0.2}, {1.25, -0.05}, {0.72, -0.22}, {0.35, -0.48}});
-                shape(feet, yaw, dir, flap, base, 0xFFB18CFF,
-                        new double[][] {{0.45, 0.25}, {0.9, 0.32}, {0.72, -0.12}});
-            }
-            if (wings == 6) {
-                shape(feet, yaw, dir, flap, base, 0xFFBCEBFF,
-                        new double[][] {{0.35, 0.65}, {0.8, 0.82}, {1.35, 0.58}, {1.08, 0.25}, {0.92, -0.1}, {0.55, -0.42}});
-                for (int feather = 0; feather < 4; feather++) {
-                    double fx = 0.48 + feather * 0.18;
-                    draw(at(feet, yaw, dir * fx, base + 0.48 - feather * 0.15, 0.34),
-                            at(feet, yaw, dir * (fx + 0.3), base + 0.12 - feather * 0.13, 0.48), 0xFF62E8FF);
-                }
-            }
-        }
-
+        double sneak = client.player.isSneaking() ? 0.25 : 0.0;
+        double headY = client.player.getHeight() + 0.08;
+        int hat = ON[10] ? (int) VAL[15] : 0;
+        int wings = ON[23] ? (int) VAL[16] : 0;
         int pack = (int) VAL[17];
-        double low = 0.8 - sneak;
-        if (pack == 1) {
-            for (double up = 0; up <= 0.55; up += 0.11) {
-                Vec3d a = at(feet, yaw, -0.22, low + up, 0.16), b = at(feet, yaw, 0.22, low + up, 0.16);
-                Vec3d c = at(feet, yaw, 0.22, low + up, 0.4), d = at(feet, yaw, -0.22, low + up, 0.4);
-                draw(a, b, color);
-                draw(b, c, color);
-                draw(c, d, color);
-                draw(d, a, color);
+        int accentColor = 0xFF000000 | accent();
+
+        // Hats: stacked solid cuboids, not wireframe outlines.
+        if (hat == 1) { // classic cap
+            solidBox(feet, yaw, 0, headY + 0.02, 0, 0.72, 0.12, 0.72, accentColor);
+            solidBox(feet, yaw, 0, headY + 0.15, 0.02, 0.48, 0.20, 0.48, 0xFF263B59);
+            solidBox(feet, yaw, 0, headY + 0.04, -0.43, 0.62, 0.06, 0.28, 0xFF55DDF2);
+        } else if (hat == 2) { // halo
+            for (int i = 0; i < 12; i++) {
+                double a = Math.PI * 2 * i / 12.0;
+                solidBox(feet, yaw, Math.cos(a) * 0.30, headY + 0.30, Math.sin(a) * 0.30,
+                        0.18, 0.055, 0.12, 0xFFFFD85C);
+            }
+        } else if (hat == 3) { // crown
+            solidBox(feet, yaw, 0, headY + 0.04, 0, 0.62, 0.12, 0.58, 0xFFFFC83D);
+            for (int i = 0; i < 5; i++) {
+                double x = -0.25 + i * 0.125;
+                solidBox(feet, yaw, x, headY + 0.17 + (i % 2) * 0.09, 0, 0.10, 0.22, 0.12, 0xFFFFE68A);
+            }
+            solidBox(feet, yaw, 0, headY + 0.04, -0.30, 0.18, 0.08, 0.035, 0xFF62E8FF);
+        } else if (hat == 4) { // horns
+            for (int side = -1; side <= 1; side += 2) {
+                solidBox(feet, yaw, side * 0.23, headY + 0.16, 0, 0.16, 0.28, 0.16, 0xFFE0203A);
+                solidBox(feet, yaw, side * 0.31, headY + 0.31, 0, 0.10, 0.20, 0.10, 0xFFFF6474);
+            }
+        } else if (hat == 5) { // top hat
+            solidBox(feet, yaw, 0, headY + 0.03, 0, 0.76, 0.09, 0.70, 0xFF171923);
+            solidBox(feet, yaw, 0, headY + 0.27, 0, 0.48, 0.42, 0.46, 0xFF242638);
+            solidBox(feet, yaw, 0, headY + 0.08, -0.235, 0.49, 0.06, 0.025, 0xFF62E8FF);
+        } else if (hat == 6) { // crystal
+            solidBox(feet, yaw, 0, headY + 0.20, 0, 0.24, 0.40, 0.24, 0xFF62E8FF);
+            solidBox(feet, yaw, 0, headY + 0.43, 0, 0.12, 0.16, 0.12, 0xFFB18CFF);
+            solidBox(feet, yaw, 0, headY + 0.12, -0.14, 0.08, 0.22, 0.06, 0xFFDAFFFF);
+        } else if (hat == 7) { // galaxy crown
+            for (int i = 0; i < 10; i++) {
+                double a = Math.PI * 2 * i / 10.0;
+                solidBox(feet, yaw, Math.cos(a) * 0.27, headY + 0.17 + (i % 2) * 0.09,
+                        Math.sin(a) * 0.27, 0.14, 0.18, 0.14,
+                        i % 2 == 0 ? 0xFF62E8FF : 0xFFFF72C6);
             }
         }
-        for (int dir = -1; dir <= 1; dir += 2) {
-            if (pack == 2) {
-                for (double x = 0.08; x <= 0.24; x += 0.04) {
-                    draw(at(feet, yaw, dir * x, low, 0.25), at(feet, yaw, dir * x, low + 0.55, 0.25), 0xFFB8C0CC);
+
+        // Wings are built from overlapping solid feather segments with a slight flap.
+        double flap = Math.sin(System.currentTimeMillis() / 260.0) * 0.10;
+        if (wings > 0) {
+            for (int side = -1; side <= 1; side += 2) {
+                int wingColor = switch (wings) {
+                    case 1 -> accentColor;
+                    case 2 -> 0xFFF4F7FF;
+                    case 3 -> 0xFFE04455;
+                    case 4 -> 0xFFFF82D1;
+                    case 5 -> 0xFF62E8FF;
+                    default -> 0xFFBCEBFF;
+                };
+                for (int feather = 0; feather < 5; feather++) {
+                    double outward = 0.38 + feather * 0.17;
+                    double down = feather * 0.13;
+                    solidBox(feet, yaw, side * outward, 1.22 - sneak + flap * (feather + 1),
+                            0.24 + feather * 0.035, 0.22, 0.48 - feather * 0.035,
+                            0.16, wingColor);
+                    if (wings == 2 || wings == 6) {
+                        solidBox(feet, yaw, side * (outward + 0.02), 1.16 - sneak - down,
+                                0.34 + feather * 0.035, 0.12, 0.30, 0.10, 0xFFDAEFFF);
+                    } else if (wings == 3) {
+                        solidBox(feet, yaw, side * (outward + 0.04), 1.12 - sneak - down,
+                                0.32, 0.13, 0.22, 0.12, 0xFF8C1830);
+                    }
                 }
-                draw(at(feet, yaw, dir * 0.16, low, 0.25),
-                        at(feet, yaw, dir * 0.16, low - 0.25 - Math.random() * 0.2, 0.25), 0xFFFF8A1F);
+                solidBox(feet, yaw, side * 0.30, 1.20 - sneak, 0.20, 0.22, 0.30, 0.20,
+                        wings == 2 ? 0xFFFFE8A8 : wingColor);
             }
-            if (pack == 3) {
-                draw(at(feet, yaw, dir * -0.35, low - 0.1, 0.2), at(feet, yaw, dir * 0.3, low + 0.65, 0.2), 0xFFDDE6F0);
-                draw(at(feet, yaw, dir * 0.3, low + 0.65, 0.2), at(feet, yaw, dir * 0.45, low + 0.82, 0.2), color);
+        }
+
+        // Back accessories: fully filled backpack / jetpack / blades / hologram / drone.
+        double backY = 0.88 - sneak;
+        if (pack == 1) {
+            solidBox(feet, yaw, 0, backY, 0.30, 0.52, 0.62, 0.30, 0xFF26364A);
+            solidBox(feet, yaw, 0, backY + 0.08, 0.47, 0.38, 0.34, 0.055, accentColor);
+            solidBox(feet, yaw, 0, backY - 0.20, 0.47, 0.22, 0.08, 0.055, 0xFFE8F4FF);
+            for (int side = -1; side <= 1; side += 2)
+                solidBox(feet, yaw, side * 0.30, backY, 0.20, 0.09, 0.48, 0.10, 0xFF52657A);
+        } else if (pack == 2) {
+            for (int side = -1; side <= 1; side += 2) {
+                solidBox(feet, yaw, side * 0.31, backY, 0.30, 0.18, 0.58, 0.22, 0xFF9BAFC4);
+                solidBox(feet, yaw, side * 0.31, backY - 0.34, 0.30, 0.22, 0.12, 0.24, 0xFFFF8A1F);
+                solidBox(feet, yaw, side * 0.31, backY + 0.32, 0.30, 0.22, 0.12, 0.24, 0xFF62E8FF);
             }
-            if (pack == 4) {
-                Vec3d p1 = at(feet, yaw, dir * 0.12, low + 0.12, 0.24);
-                Vec3d p2 = at(feet, yaw, dir * 0.12, low + 0.58, 0.24);
-                Vec3d p3 = at(feet, yaw, dir * 0.32, low + 0.58, 0.24);
-                Vec3d p4 = at(feet, yaw, dir * 0.32, low + 0.12, 0.24);
-                draw(p1, p2, 0xFF62E8FF); draw(p2, p3, 0xFFB18CFF);
-                draw(p3, p4, 0xFF62E8FF); draw(p4, p1, 0xFFB18CFF);
-                draw(p1, p3, 0x887CFFB2);
+            solidBox(feet, yaw, 0, backY, 0.25, 0.36, 0.48, 0.22, 0xFF303C50);
+        } else if (pack == 3) {
+            for (int side = -1; side <= 1; side += 2) {
+                solidBox(feet, yaw, side * 0.28, backY + 0.10, 0.30, 0.12, 0.90, 0.12, 0xFFDDE6F0);
+                solidBox(feet, yaw, side * 0.38, backY + 0.53, 0.30, 0.16, 0.18, 0.16, accentColor);
             }
-            if (pack == 5) {
-                double phase = System.currentTimeMillis() / 500.0;
-                Vec3d hub = at(feet, yaw, dir * 0.28, low + 0.42, 0.26);
-                Vec3d drone = hub.add(Math.cos(phase + dir) * 0.34, Math.sin(phase * 1.4) * 0.12, Math.sin(phase + dir) * 0.25);
-                draw(hub, drone, 0xFF62E8FF);
-                circle(drone, 0.12, 0xFFB18CFF);
-                draw(drone.add(-0.12, 0, 0), drone.add(0.12, 0, 0), 0xFFFFFFFF);
+        } else if (pack == 4) {
+            solidBox(feet, yaw, 0, backY + 0.12, 0.30, 0.48, 0.70, 0.06, 0x5535DDF2);
+            solidBox(feet, yaw, 0, backY + 0.12, 0.35, 0.34, 0.54, 0.05, 0x886B69FF);
+        } else if (pack == 5) {
+            double phase = System.currentTimeMillis() / 500.0;
+            for (int side = -1; side <= 1; side += 2) {
+                double dx = Math.cos(phase + side) * 0.42;
+                double dz = Math.sin(phase + side) * 0.24;
+                solidBox(feet, yaw, side * 0.28 + dx, backY + 0.28 + Math.sin(phase * 1.4) * 0.12,
+                        0.28 + dz, 0.26, 0.16, 0.24, 0xFF62E8FF);
+                solidBox(feet, yaw, side * 0.28 + dx, backY + 0.28 + Math.sin(phase * 1.4) * 0.12,
+                        0.28 + dz, 0.12, 0.24, 0.12, 0xFFB18CFF);
             }
         }
     }
