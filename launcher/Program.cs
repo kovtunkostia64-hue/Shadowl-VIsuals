@@ -286,6 +286,7 @@ internal sealed class LauncherForm : Form
         SetBusy(true, "Подготавливаю Minecraft и загружаю необходимые файлы...");
         try
         {
+            InstallBundledMod();
             var versionId = $"fabric-loader-{loaderVersion}-{MinecraftVersion}";
             var minecraftPath = new MinecraftPath(GameFolder);
             var launcher = new MinecraftLauncher(minecraftPath);
@@ -302,6 +303,17 @@ internal sealed class LauncherForm : Form
             SetBusy(false, "Не удалось запустить Minecraft.");
             MessageBox.Show(this, ex.ToString(), "Ошибка запуска", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
+    }
+
+    private void InstallBundledMod()
+    {
+        var bundledMod = Path.Combine(AppContext.BaseDirectory, "shadowl-visuals.jar");
+        if (!File.Exists(bundledMod))
+            throw new FileNotFoundException("В сборке лаунчера нет shadowl-visuals.jar. Скачай полный артефакт Shadowl Launcher из GitHub Actions.", bundledMod);
+
+        var modsFolder = Path.Combine(GameFolder, "mods");
+        Directory.CreateDirectory(modsFolder);
+        File.Copy(bundledMod, Path.Combine(modsFolder, "shadowl-visuals.jar"), true);
     }
 
     private string? FindInstalledFabricLoader()
